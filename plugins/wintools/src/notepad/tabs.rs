@@ -2,6 +2,8 @@ use super::codec::{Enc, MAX, bad_bytes_preview, decode, encode, mostly_lf, nul_p
 use super::conflict::{Choice, compare_view, external_choice, read_only_view, reload};
 use super::session::{clear_session, enabled as session_enabled, persist_session, schedule_save};
 use super::state::*;
+#[cfg(test)]
+use super::close_tests::{info, msg_box, save_file};
 use crate::{gui::*, richedit::*};
 use std::path::{Path, PathBuf};
 use windows_sys::Win32::{Graphics::Gdi::InvalidateRect, UI::Shell::SetWindowSubclass};
@@ -45,7 +47,7 @@ pub(super) fn may_discard() -> bool {
     if !modified(edit()) {
         return true;
     }
-    let ask = tf!("Сохранить изменения в «{}»?", "Save changes to '{}'?", it: "Salvare le modifiche a '{}'?", tw: "要儲存對「{}」所做的變更嗎？", uk: "Зберегти зміни в «{}»?", es: "¿Guardar los cambios en «{}»?", fr: "Enregistrer les modifications de « {} » ?", de: "Änderungen an „{}“ speichern?", tr: "\"{}\" değişiklikleri kaydedilsin mi?", name(&doc()));
+    let ask = tf!("Сохранить изменения в «{}»?", "Save changes to '{}'?", it: "Salvare le modifiche a '{}'?", ar: "حفظ التغييرات في '{}'؟", tw: "要儲存對「{}」所做的變更嗎？", uk: "Зберегти зміни в «{}»?", es: "¿Guardar los cambios en «{}»?", fr: "Enregistrer les modifications de « {} » ?", de: "Änderungen an „{}“ speichern?", tr: "\"{}\" değişiklikleri kaydedilsin mi?", name(&doc()));
     match msg_box(main_h(), &ask, MB_YESNOCANCEL | MB_ICONQUESTION) {
         IDYES => save(false),
         IDNO => true,
@@ -53,7 +55,11 @@ pub(super) fn may_discard() -> bool {
     }
 }
 
-pub(super) fn close_tab() {
+pub(super) fn close_tab(i: usize) {
+    let before = CUR.get();
+    if i != before {
+        switch(i); // a cancelled close leaves the document we asked about visible
+    }
     if !may_discard() {
         return;
     }
@@ -65,14 +71,15 @@ pub(super) fn close_tab() {
         unsafe { DestroyWindow(main_h()) };
         return;
     }
-    let d = DOCS.with_borrow_mut(|d| d.remove(CUR.get()));
+    let d = DOCS.with_borrow_mut(|d| d.remove(i));
     // before the windows go: destroying the focused one sends messages that look the current tab up
-    let cur = CUR.get().min(DOCS.with_borrow(Vec::len) - 1);
+    let cur = if i < before { before - 1 } else { before.min(DOCS.with_borrow(Vec::len) - 1) };
     CUR.set(cur);
     unsafe {
         DestroyWindow(d.edit as HWND);
         DestroyWindow(d.tab as HWND);
     }
+    invalidate_place();
     layout();
     switch(cur);
     unsafe { KillTimer(main_h(), SAVE_TIMER) };
@@ -112,7 +119,7 @@ pub(super) fn save(ask: bool) -> bool {
         let on_disk = match read_before_save(&p) {
             Ok(bytes) => bytes,
             Err(e) => {
-                info(main, &tf!("Не удалось проверить файл {}: {}. Повторите сохранение или выберите «Сохранить как».", "Could not check the disk version of {}: {}. Retry saving or use Save As.", it: "Impossibile verificare la versione su disco di {}: {}. Riprova a salvare o usa Salva con nome.", zh: "无法检查磁盘上的文件 {}：{}。请重试保存或使用另存为。", tw: "無法檢查磁碟上的檔案 {}：{}。請重試儲存或使用另存新檔。", uk: "Не вдалося перевірити файл {}: {}. Повторіть збереження або виберіть «Зберегти як».", es: "No se pudo comprobar la versión en disco de {}: {}. Vuelve a guardar o usa Guardar como.", p.display(), e));
+                info(main, &tf!("Не удалось проверить файл {}: {}. Повторите сохранение или выберите «Сохранить как».", "Could not check the disk version of {}: {}. Retry saving or use Save As.", it: "Impossibile verificare la versione su disco di {}: {}. Riprova a salvare o usa Salva con nome.", ar: "تعذّر التحقق من نسخة {} على القرص: {}. أعد محاولة الحفظ أو استخدم حفظ باسم.", zh: "无法检查磁盘上的文件 {}：{}。请重试保存或使用另存为。", tw: "無法檢查磁碟上的檔案 {}：{}。請重試儲存或使用另存新檔。", uk: "Не вдалося перевірити файл {}: {}. Повторіть збереження або виберіть «Зберегти як».", es: "No se pudo comprobar la versión en disco de {}: {}. Vuelve a guardar o usa Guardar como.", p.display(), e));
                 return false;
             }
         };
@@ -132,7 +139,7 @@ pub(super) fn save(ask: bool) -> bool {
                             let norm = |s: &str| s.replace("\r\n", "\n").replace('\r', "\n");
                             compare_view(main, &name(&d), &norm(&old), &norm(&text(d.edit as HWND)));
                         } else {
-                            info(main, &tf!("{}: это не текстовый файл", "{}: not a text file", it: "{}: non è un file di testo", tw: "{}: 這不是文字檔案", uk: "{}: це не текстовий файл", es: "{}: no es un archivo de texto", fr: "{} : n’est pas un fichier texte", de: "{}: keine Textdatei", tr: "{}: metin dosyası değil", name(&d)));
+                            info(main, &tf!("{}: это не текстовый файл", "{}: not a text file", it: "{}: non è un file di testo", ar: "{}: ليس ملفًا نصيًا", tw: "{}: 這不是文字檔案", uk: "{}: це не текстовий файл", es: "{}: no es un archivo de texto", fr: "{} : n’est pas un fichier texte", de: "{}: keine Textdatei", tr: "{}: metin dosyası değil", name(&d)));
                         }
                         return false;
                     }
@@ -153,7 +160,7 @@ pub(super) fn save(ask: bool) -> bool {
     let bytes = match encode(&s, d.enc) {
         Some(b) => b,
         None => {
-            if !confirm(main, t!("Часть символов не помещается в кодировку ANSI. Сохранить в UTF-8?", "Some characters do not fit the ANSI code page. Save as UTF-8?", it: "Alcuni caratteri non rientrano nella tabella codici ANSI. Salvare come UTF-8?", tw: "部分字元無法以 ANSI 編碼儲存。要改存為 UTF-8 嗎？", uk: "Частина символів не вміщується в кодування ANSI. Зберегти в UTF-8?", es: "Algunos caracteres no caben en la página de códigos ANSI. ¿Guardar como UTF-8?", fr: "Certains caractères n’existent pas dans la page de codes ANSI. Enregistrer en UTF-8 ?", de: "Einige Zeichen gibt es in der ANSI-Codepage nicht. Als UTF-8 speichern?", tr: "Bazı karakterler ANSI kod sayfasında yok. UTF-8 olarak kaydedilsin mi?")) {
+            if !confirm(main, t!("Часть символов не помещается в кодировку ANSI. Сохранить в UTF-8?", "Some characters do not fit the ANSI code page. Save as UTF-8?", it: "Alcuni caratteri non rientrano nella tabella codici ANSI. Salvare come UTF-8?", ar: "بعض الأحرف لا تناسب صفحة رموز ANSI. الحفظ بصيغة UTF-8؟", tw: "部分字元無法以 ANSI 編碼儲存。要改存為 UTF-8 嗎？", uk: "Частина символів не вміщується в кодування ANSI. Зберегти в UTF-8?", es: "Algunos caracteres no caben en la página de códigos ANSI. ¿Guardar como UTF-8?", fr: "Certains caractères n’existent pas dans la page de codes ANSI. Enregistrer en UTF-8 ?", de: "Einige Zeichen gibt es in der ANSI-Codepage nicht. Als UTF-8 speichern?", tr: "Bazı karakterler ANSI kod sayfasında yok. UTF-8 olarak kaydedilsin mi?")) {
                 return false;
             }
             d.enc = Enc::Utf8;
@@ -257,15 +264,15 @@ pub(super) fn open(p: PathBuf) {
     let Some((s, enc)) = decode(&bytes) else {
         if let Some(preview) = nul_preview(&bytes) {
             let file = p.file_name().unwrap_or(p.as_os_str()).to_string_lossy();
-            let title = tf!("Только чтение (␀ = NUL) - {file}", "Read-only preview (␀ = NUL) - {file}", it: "Anteprima di sola lettura (␀ = NUL) - {file}", tw: "唯讀預覽（␀ = NUL） - {file}", uk: "Лише читання (␀ = NUL) - {file}", es: "Vista previa de solo lectura (␀ = NUL) - {file}", fr: "Aperçu en lecture seule (␀ = NUL) - {file}", de: "Schreibgeschützte Vorschau (␀ = NUL) - {file}", tr: "Salt okunur önizleme (␀ = NUL) - {file}");
+            let title = tf!("Только чтение (␀ = NUL) - {file}", "Read-only preview (␀ = NUL) - {file}", it: "Anteprima di sola lettura (␀ = NUL) - {file}", ar: "معاينة للقراءة فقط (␀ = NUL) - {file}", tw: "唯讀預覽（␀ = NUL） - {file}", uk: "Лише читання (␀ = NUL) - {file}", es: "Vista previa de solo lectura (␀ = NUL) - {file}", fr: "Aperçu en lecture seule (␀ = NUL) - {file}", de: "Schreibgeschützte Vorschau (␀ = NUL) - {file}", tr: "Salt okunur önizleme (␀ = NUL) - {file}");
             return read_only_view(main, &title, &preview);
         }
         if let Some(preview) = bad_bytes_preview(&bytes) {
             let file = p.file_name().unwrap_or(p.as_os_str()).to_string_lossy();
-            let title = tf!("Только чтение (\u{FFFD} = неизвестный символ) - {file}", "Read-only preview (\u{FFFD} = unknown character) - {file}", it: "Anteprima di sola lettura (\u{FFFD} = carattere sconosciuto) - {file}", tw: "唯讀預覽（\u{FFFD} = 未知字元） - {file}", uk: "Лише читання (\u{FFFD} = невідомий символ) - {file}", es: "Vista previa de solo lectura (\u{FFFD} = carácter desconocido) - {file}", fr: "Aperçu en lecture seule (\u{FFFD} = caractère inconnu) - {file}", de: "Schreibgeschützte Vorschau (\u{FFFD} = unbekanntes Zeichen) - {file}", tr: "Salt okunur önizleme (\u{FFFD} = bilinmeyen karakter) - {file}");
+            let title = tf!("Только чтение (\u{FFFD} = неизвестный символ) - {file}", "Read-only preview (\u{FFFD} = unknown character) - {file}", it: "Anteprima di sola lettura (\u{FFFD} = carattere sconosciuto) - {file}", ar: "معاينة للقراءة فقط (� = حرف غير معروف) - {file}", tw: "唯讀預覽（\u{FFFD} = 未知字元） - {file}", uk: "Лише читання (\u{FFFD} = невідомий символ) - {file}", es: "Vista previa de solo lectura (\u{FFFD} = carácter desconocido) - {file}", fr: "Aperçu en lecture seule (\u{FFFD} = caractère inconnu) - {file}", de: "Schreibgeschützte Vorschau (\u{FFFD} = unbekanntes Zeichen) - {file}", tr: "Salt okunur önizleme (\u{FFFD} = bilinmeyen karakter) - {file}");
             return read_only_view(main, &title, &preview);
         }
-        return info(main, &tf!("{}: это не текстовый файл", "{}: not a text file", it: "{}: non è un file di testo", tw: "{}: 這不是文字檔案", uk: "{}: це не текстовий файл", es: "{}: no es un archivo de texto", fr: "{} : n’est pas un fichier texte", de: "{}: keine Textdatei", tr: "{}: metin dosyası değil", p.display()));
+        return info(main, &tf!("{}: это не текстовый файл", "{}: not a text file", it: "{}: non è un file di testo", ar: "{}: ليس ملفًا نصيًا", tw: "{}: 這不是文字檔案", uk: "{}: це не текстовий файл", es: "{}: no es un archivo de texto", fr: "{} : n’est pas un fichier texte", de: "{}: keine Textdatei", tr: "{}: metin dosyası değil", p.display()));
     };
     let d = doc();
     if d.path.is_some() || modified(d.edit as HWND) || !text(d.edit as HWND).is_empty() {
@@ -274,6 +281,7 @@ pub(super) fn open(p: PathBuf) {
     let e = edit();
     let lf = mostly_lf(&s);
     set_text(e, &s);
+    invalidate_place();
     send(e, EM_EMPTYUNDOBUFFER, 0, 0);
     send(e, EM_SETMODIFY, 0, 0);
     unsafe { KillTimer(main_h(), SAVE_TIMER) };
