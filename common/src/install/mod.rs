@@ -89,8 +89,10 @@ pub const fn releases_fit_arch(arch: &str) -> bool {
 
 /// Whether automatic updates are enabled given CPU release support and the `AutoUpdate` registry DWORD.
 /// Official releases are x64-only, so non-x64 builds keep automatic updates off and never enable the task.
+/// This fork (WinDesk, Italian) is off until someone turns it on (`autoupdate on`): the upstream releases are English and
+/// would overwrite the Italian programs.
 pub const fn autoupdate_enabled_for(releases_fit_cpu: bool, reg_value: Option<u32>) -> bool {
-    releases_fit_cpu && !matches!(reg_value, Some(0))
+    releases_fit_cpu && matches!(reg_value, Some(v) if v != 0)
 }
 
 /// Whether automatic updates are enabled (`HKLM\...\Uninstall\WinRust\AutoUpdate != 0`) and official releases match this CPU.
@@ -386,8 +388,8 @@ mod tests {
         assert!(!releases_fit_arch("aarch64"));
         assert!(!releases_fit_arch("x86"));
 
-        // x64: enabled by default (missing or non-zero), disabled only when registry is 0.
-        assert!(autoupdate_enabled_for(true, None));
+        // x64: this fork is off by default (missing or 0), on only when the registry is non-zero.
+        assert!(!autoupdate_enabled_for(true, None));
         assert!(autoupdate_enabled_for(true, Some(1)));
         assert!(!autoupdate_enabled_for(true, Some(0)));
 
