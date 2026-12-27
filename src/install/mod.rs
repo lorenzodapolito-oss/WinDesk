@@ -207,6 +207,8 @@ pub(crate) fn rollback() -> Result<String, String> {
 pub(crate) fn rollback_direct() -> Result<String, String> {
     WARN.lock().unwrap().clear();
     init_soft();
+    // before anything else: a Debugger left pointing at a deleted exe keeps Task Manager from starting at all
+    soft(t!("не удалось вернуть диспетчер задач", "could not restore the task manager", it: "impossibile ripristinare il Gestione attività", tw: "無法還原工作管理員"), tm_repair_stale().map(|_| ()));
     // reverse install order: rust-explorer (which switched Explorer off) goes before topbar, else the session is left with no panel and no shell
     let errs: Vec<String> = PLUGINS.iter().rev().filter(|p| (p.installed)() || leftovers(p.name)).filter_map(|p| p.actions.and_then(|a| a.1().err().map(|e| format!("{}: {e}", p.name)))).collect();
     updater_sync(); // nothing left: the update task and the installer copy go too

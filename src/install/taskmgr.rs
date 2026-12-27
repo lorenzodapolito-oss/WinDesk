@@ -11,6 +11,25 @@ pub(crate) fn tm_installed() -> bool {
     reg_str(TM_KEY, "Debugger").is_some_and(|d| d.to_lowercase().contains("rtaskmgr"))
 }
 
+/// Our Debugger value, whether or not its exe still runs: a broken exe makes `tm_uninstall` stop before it restores the key.
+pub(crate) fn debugger_is_ours(debugger: &str) -> bool {
+    debugger.to_lowercase().contains("rtaskmgr")
+}
+
+/// Puts back the Debugger that was there before us, or removes ours. True when it changed something.
+pub(crate) fn tm_repair_stale() -> Result<bool, String> {
+    let stale = reg_str(TM_KEY, "Debugger").is_some_and(|d| debugger_is_ours(&d));
+    if !stale {
+        return Ok(false);
+    }
+    match i18n::reg::get_text(TM_STATE, "Debugger") {
+        Some(old) => run("reg", &["add", TM_KEY, "/v", "Debugger", "/t", "REG_SZ", "/d", &old, "/f"])?,
+        None => run("reg", &["delete", TM_KEY, "/v", "Debugger", "/f"])?,
+    }
+    let _ = run("reg", &["delete", TM_STATE, "/f"]);
+    Ok(true)
+}
+
 pub(crate) fn tm_dir() -> PathBuf {
     program_files().join("rtaskmgr")
 }
