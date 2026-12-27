@@ -481,7 +481,6 @@ plugin-launcher install <plugin>... --yes (플러그인 이름 하나 이상 또
 plugin-launcher update <plugin>|all        (cargo target\release 빌드에서 payload\에서 재설치)
 plugin-launcher uninstall <plugin>
 plugin-launcher rollback --yes           (모두 제거)
-plugin-launcher try [minutes]            (임시 폴더에서 15분간 작업 표시줄 체험 후 원래 상태로 복귀)
 plugin-launcher autoupdate               (WinRust-update 작업이 실행하는 업데이트 확인을 즉시 수행)
 ```
 

@@ -42,9 +42,6 @@ pub(crate) unsafe fn hit(hwnd: HWND, lp: isize) -> Option<usize> {
             if !upd && n_inst && winrust_common::shortcuts::tool_exe().is_some() && inside(shortcuts_box()) {
                 return Some(ID_SHORTCUTS);
             }
-            if !upd && !n_inst && inside(wide_link_box()) {
-                return Some(ID_TRY);
-            }
             if inside(back_box()) {
                 return desk::secondary().map(|(id, _)| id);
             }
@@ -109,14 +106,6 @@ pub(crate) unsafe fn click(hwnd: HWND, id: usize) {
         }
         (0, ID_MAIN) if !UPD_ONLY.get() && diff() == (vec![], vec![]) && any_stale() => {
             open_update_page();
-            repaint();
-        }
-        (0, ID_TRY) => {
-            // its own process: the trial outlives this window and always puts the taskbar back
-            match env::current_exe().and_then(|e| Command::new(e).arg("try").spawn()) {
-                Ok(_) => { ShowWindow(hwnd, SW_MINIMIZE); }
-                Err(e) => *MSG.lock().unwrap() = (tf!("Ошибка: {e}", "Error: {e}", it: "Errore: {e}", ar: "خطأ: {e}", ja: "エラー: {e}", pt: "Erro: {e}", zh: "错误：{e}", es: "Error: {e}", de: "Fehler: {e}", fr: "Erreur : {e}", tr: "Hata: {e}", tw: "錯誤：{e}", uk: "Помилка: {e}"), false),
-            }
             repaint();
         }
         (0, ID_ROLLBACK) => ask(hwnd, Dialog {

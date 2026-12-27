@@ -503,14 +503,12 @@ plugin-launcher install <plugin>...|all --dry-run --json
 plugin-launcher update <plugin>|all
 plugin-launcher uninstall <plugin>
 plugin-launcher rollback --yes
-plugin-launcher try [minutes]
 plugin-launcher autoupdate
 ```
 
 - `install` bir veya daha fazla eklenti adı alır. Varsayılan bileşenler için `all` kullanın. Normal kurulumda `--yes` olmadan yalnızca uyarılar yazdırılır.
 - `update`, Cargo ile oluşturulan `target\release` derlemesinde `payload\` dizininden yeniden kurulum yapar.
 - `rollback --yes` bütün bileşenleri kaldırır.
-- `try` çubuğu geçici klasörden varsayılan olarak 15 dakika çalıştırıp eski düzene döner.
 - `autoupdate`, `WinRust-update` görevinin yaptığı güncelleme denetimini hemen bir kez çalıştırır.
 
 Kurulumdan önce `plugin-launcher install rust-explorer topbar --dry-run --json` komutunu çalıştırın. Standart çıktıya `components` dizisi içeren tek bir JSON nesnesi yazılır. Her girdide 1’den başlayan sıra numarası (`order`), ad (`name`) ve uyarı (`warning`) bulunur. Örneğin `topbar` komutta ikinci sırada olsa bile listede `rust-explorer` bileşeninden önce görünür. `install` seçilen bileşenleri bu sırayla işler. Gerçek kurulumda zaten kurulu olanlar atlanır. Önizleme, kurulum programının dili dâhil hiçbir ayarı veya dosyayı değiştirmez. `--dry-run` ve `--json` seçeneklerini birlikte kullanın. Bu komuta `--yes` veya `--lang` eklemeyin.

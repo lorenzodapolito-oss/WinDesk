@@ -100,7 +100,6 @@
 2. Eseguilo come amministratore.
 3. La finestra è un piccolo desktop: ogni finestra al suo interno, e la barra delle applicazioni, è un componente. Fai clic su quelli che vuoi e premi **Installa**. Su un sistema senza WinRust, l'analisi del disco, il visualizzatore di foto e le Impostazioni sono già selezionati: non sostituiscono né rimuovono nulla in Windows. Fai clic su un componente installato per rimuoverlo. Prima di sostituire o rimuovere qualcosa in Windows, il programma di installazione dice cosa cambierà e chiede conferma. I componenti vengono installati nell'ordine giusto; uno che fallisce o viene saltato non ferma gli altri, e ogni finestra mostra il proprio risultato alla fine.
 
-**Prova prima:** se non è installato nulla, la finestra offre **Prova per 15 minuti senza installare**: la barra, il menu Start e le impostazioni rapide vengono eseguiti da una cartella temporanea, poi si chiudono e la barra delle applicazioni di Windows torna al suo posto. Non viene installato nulla.
 
 <details>
 <summary><b>Aggiornamenti, lingua e altre note di installazione</b></summary>
@@ -487,7 +486,6 @@ plugin-launcher install <plugin>...|all --dry-run --json
 plugin-launcher update <plugin>|all        (reinstall from payload\ in a cargo target\release build)
 plugin-launcher uninstall <plugin>
 plugin-launcher rollback --yes           (remove everything)
-plugin-launcher try [minutes]            (the bar for 15 min from a temporary folder, then everything as it was)
 plugin-launcher autoupdate               (one update check now: what the WinRust-update task runs)
 ```
 

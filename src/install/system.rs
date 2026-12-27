@@ -72,7 +72,7 @@ pub(crate) fn as_system(job: &[&str]) -> Result<String, String> {
                     break decode(&s);
                 }
                 if t0.elapsed() > JOB_TIMEOUT {
-                    break Err(t!("SYSTEM не ответил вовремя", "SYSTEM did not answer in time", it: "SYSTEM non ha risposto in tempo").to_string());
+                    break Err(t!("SYSTEM не ответил вовремя", "SYSTEM did not answer in time", it: "SYSTEM non ha risposto in tempo", tw: "SYSTEM 未在時間內回應").to_string());
                 }
                 std::thread::sleep(Duration::from_millis(400));
             }
@@ -104,7 +104,7 @@ pub(crate) fn system_job(file: &str, words: &[&str], plugin_index: impl Fn(&str)
 pub(crate) fn with_system_retry(job: &[&str], direct: impl FnOnce() -> Result<String, String>) -> Result<String, String> {
     match direct() {
         Err(first) if !is_system() => {
-            log(&format!("{}: {first}", t!("повтор от имени SYSTEM", "retrying as SYSTEM", it: "nuovo tentativo come SYSTEM")));
+            log(&format!("{}: {first}", t!("повтор от имени SYSTEM", "retrying as SYSTEM", it: "nuovo tentativo come SYSTEM", tw: "以 SYSTEM 身分重試")));
             as_system(job).map_err(|second| format!("{first} | SYSTEM: {second}"))
         }
         other => other,
