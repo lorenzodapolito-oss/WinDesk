@@ -11,14 +11,14 @@ pub(crate) fn tm_installed() -> bool {
     reg_str(TM_KEY, "Debugger").is_some_and(|d| d.to_lowercase().contains("rtaskmgr"))
 }
 
-/// Our Debugger names an exe that is gone (an uninstall or rollback stopped halfway): Windows then cannot start taskmgr.exe at all.
-pub(crate) fn debugger_points_nowhere(debugger: &str, exists: impl Fn(&str) -> bool) -> bool {
-    debugger.to_lowercase().contains("rtaskmgr") && !exists(debugger.trim().trim_matches('"'))
+/// Our Debugger value, whether or not its exe still runs: a broken exe makes `tm_uninstall` stop before it restores the key.
+pub(crate) fn debugger_is_ours(debugger: &str) -> bool {
+    debugger.to_lowercase().contains("rtaskmgr")
 }
 
-/// Puts back the Debugger that was there before us, or removes ours, when the exe it names is gone. True when it changed something.
+/// Puts back the Debugger that was there before us, or removes ours. True when it changed something.
 pub(crate) fn tm_repair_stale() -> Result<bool, String> {
-    let stale = reg_str(TM_KEY, "Debugger").is_some_and(|d| debugger_points_nowhere(&d, |p| Path::new(p).is_file()));
+    let stale = reg_str(TM_KEY, "Debugger").is_some_and(|d| debugger_is_ours(&d));
     if !stale {
         return Ok(false);
     }
