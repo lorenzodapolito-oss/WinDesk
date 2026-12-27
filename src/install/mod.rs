@@ -9,12 +9,13 @@ mod search;
 mod session;
 mod shell;
 mod sid;
+mod system;
 mod taskmgr;
 mod tools;
 mod topbar;
 mod trial;
 mod wintools_links;
-pub(crate) use {explorer::*, journal::*, put::*, search::*, session::*, shell::*, sid::*, taskmgr::*, tools::*, topbar::*, trial::*};
+pub(crate) use {explorer::*, journal::*, put::*, search::*, session::*, shell::*, sid::*, system::*, taskmgr::*, tools::*, topbar::*, trial::*};
 
 pub(crate) fn out(prog: &str, args: &[&str]) -> Result<String, String> {
     // reg.exe: HKCU means the signed-in user's, not the elevated account's (see session.rs)
@@ -165,6 +166,11 @@ pub(crate) fn install_plugin(i: usize) -> Result<String, String> {
 }
 
 pub(crate) fn uninstall_plugin(i: usize) -> Result<String, String> {
+    // what an elevated administrator may not change (services, IFEO, Windows' tasks) is retried as SYSTEM
+    with_system_retry(&["uninstall", PLUGINS[i].name], || uninstall_plugin_direct(i))
+}
+
+pub(crate) fn uninstall_plugin_direct(i: usize) -> Result<String, String> {
     let p = &PLUGINS[i];
     let (_, uninst) = p.actions.ok_or(t!("удаление недоступно", "uninstall is not available", it: "la disinstallazione non è disponibile", ar: "إلغاء التثبيت غير متوفر", ja: "アンインストールは利用できません", pt: "a desinstalação não está disponível", zh: "卸载不可用", es: "la desinstalación no está disponible", de: "Deinstallation nicht verfügbar", fr: "la désinstallation n’est pas disponible", tr: "gerikaldırma'n mümkün değil", tw: "解除安裝功能無法使用", uk: "видалення недоступне"))?;
     WARN.lock().unwrap().clear();
@@ -196,6 +202,10 @@ pub(crate) fn leftovers(name: &str) -> bool {
 }
 
 pub(crate) fn rollback() -> Result<String, String> {
+    with_system_retry(&["rollback"], rollback_direct)
+}
+
+pub(crate) fn rollback_direct() -> Result<String, String> {
     WARN.lock().unwrap().clear();
     init_soft();
     // reverse install order: rust-explorer (which switched Explorer off) goes before topbar, else the session is left with no panel and no shell

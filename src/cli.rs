@@ -249,6 +249,8 @@ pub(crate) fn cli(args: &[String]) -> i32 {
             Some(m) => trial(m),
             None => return { say(usage); 2 },
         },
+        // the one-off SYSTEM task of install/system.rs: `--system-job <result file> rollback|uninstall <plugin>`
+        ["--system-job", file, job @ ..] => return system_job(file, job, plugin_index),
         ["rollback"] if yes => rollback(),
         ["rollback"] => return { say(t!("Удаляет все установленные плагины. Повторите с --yes.", "Removes every installed plugin. Repeat with --yes.", it: "Rimuove tutti i plugin installati. Ripeti con --yes.", ja: "インストール済みのプラグインをすべて削除します。--yes を付けてやり直してください。", pt: "Remove todos os plugins instalados. Repita com --yes.", zh: "会移除所有已安装的插件。请加上 --yes 重新执行。", es: "Quita todos los plugins instalados. Repite con --yes para instalar.", de: "Entfernt jedes installierte Plugin. Mit --yes wiederholen.", fr: "Supprime tous les composants installés. Relancez avec --yes.", tr: "Bütün pluginler yok olacak, emin misiniz? Eminseniz --yes yazın", tw: "將移除所有已安裝的外掛程式。請加上 --yes 重新執行。", uk: "Видаляє всі встановлені плагіни. Повторіть із --yes.", ar: "يزيل كل المكونات الإضافية المثبّتة. كرر الأمر مع --yes.")); 2 },
         _ => return { say(usage); say(preview_usage()); 2 },
