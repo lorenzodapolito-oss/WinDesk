@@ -369,7 +369,6 @@ plugin-launcher install <plugin>...|all --dry-run --json
 plugin-launcher update <plugin>|all        (перевстановлення з payload\ у збірці target\release)
 plugin-launcher uninstall <plugin>
 plugin-launcher rollback --yes           (видалити все)
-plugin-launcher try [minutes]            (панель на 15 хв із тимчасової теки, потім повертає все назад)
 plugin-launcher autoupdate               (одноразова перевірка оновлення зараз)
 ```
 

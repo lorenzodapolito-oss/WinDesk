@@ -479,7 +479,6 @@ plugin-launcher install <плагин>... --yes (одно или несколь�
 plugin-launcher update <плагин>|all        (переустановить из payload\ в сборке cargo target\release)
 plugin-launcher uninstall <плагин>
 plugin-launcher rollback --yes           (удалить всё)
-plugin-launcher try [минут]              (панель на 15 мин из временной папки, потом всё как было)
 plugin-launcher autoupdate               (проверить обновления сейчас: это же запускает задача WinRust-update)
 ```
 
