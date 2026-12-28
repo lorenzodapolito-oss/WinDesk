@@ -60,7 +60,10 @@ pub(crate) fn tm_uninstall() -> Result<(), String> {
     let exe = tm_dir().join("rtaskmgr-win32.exe");
     if exe.is_file() {
         let _ = run("taskkill", &["/f", "/im", "rtaskmgr-win32.exe"]);
-        out(&exe.display().to_string(), &["--undo-speed"])?;
+        // a broken exe (it does not even start) must not make the uninstall impossible: the rest goes on, with a warning
+        if let Err(e) = out(&exe.display().to_string(), &["--undo-speed"]) {
+            WARN.lock().unwrap().push(tf!("не удалось отменить настройки страницы «Скорость»: {e}", "the Speed page settings could not be undone: {e}", it: "non è stato possibile annullare le impostazioni della pagina Velocità: {e}", ar: "تعذّر التراجع عن إعدادات صفحة السرعة: {e}", ja: "「速度」ページの設定を元に戻せませんでした: {e}", pt: "não foi possível desfazer as configurações da página Velocidade: {e}", zh: "无法撤销“速度”页面的设置：{e}", es: "no se pudieron deshacer los ajustes de la página Velocidad: {e}", de: "Die Einstellungen der Seite Geschwindigkeit konnten nicht zurückgesetzt werden: {e}", fr: "les réglages de la page Vitesse n’ont pas pu être annulés : {e}", tr: "Hız sayfasının ayarları geri alınamadı: {e}", tw: "無法復原「速度」頁面的設定：{e}", uk: "не вдалося скасувати налаштування сторінки «Швидкість»: {e}"));
+        }
     }
     let _ = fs::remove_file(tm_dir().join("debloat.exe"));
     let _ = fs::remove_file(start_lnk("Task manager"));
