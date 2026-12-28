@@ -1,9 +1,27 @@
 //! Whether a game owns a screen exclusively, and Windows `SHQueryUserNotificationState` classification.
 
-#[link(name = "gdi32")]
-unsafe extern "system" {
-    /// d3dkmthk.h: TRUE while any device owns a video present source exclusively. No arguments; any process may ask.
-    fn D3DKMTCheckExclusiveOwnership() -> u8;
+/// d3dkmthk.h `D3DKMTCheckExclusiveOwnership`: TRUE while any device owns a video present source exclusively. No arguments;
+/// any process may ask. Looked up when first needed, not linked: the GNU (mingw) import library binds it to a gdi32.dll that
+/// newer Windows builds do not export it from, and a missing import stops the exe before main ("entry point not found").
+#[allow(non_snake_case)]
+fn D3DKMTCheckExclusiveOwnership() -> u8 {
+    use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryExW, LOAD_LIBRARY_SEARCH_SYSTEM32};
+    type Check = unsafe extern "system" fn() -> u8;
+    static CHECK: std::sync::OnceLock<Option<Check>> = std::sync::OnceLock::new();
+    let f = CHECK.get_or_init(|| unsafe {
+        for dll in ["gdi32.dll", "gdi32full.dll", "api-ms-win-dx-d3dkmt-l1-1-0.dll", "ext-ms-win-gdi-dxgkrnl-l1-1-0.dll"] {
+            let name: Vec<u16> = dll.encode_utf16().chain(Some(0)).collect();
+            let lib = LoadLibraryExW(name.as_ptr(), std::ptr::null_mut(), LOAD_LIBRARY_SEARCH_SYSTEM32);
+            if lib.is_null() {
+                continue;
+            }
+            if let Some(p) = GetProcAddress(lib, c"D3DKMTCheckExclusiveOwnership".as_ptr().cast()) {
+                return Some(std::mem::transmute::<unsafe extern "system" fn() -> isize, Check>(p));
+            }
+        }
+        None
+    });
+    f.map_or(0, |f| unsafe { f() })
 }
 
 pub(crate) fn quns_is_fullscreen(state: i32) -> bool {

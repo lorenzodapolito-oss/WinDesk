@@ -34,11 +34,38 @@ unsafe extern "system" {
     fn CreateDXGIFactory1(riid: *const Guid, out: *mut *mut c_void) -> i32;
 }
 
-#[link(name = "gdi32")]
-unsafe extern "system" {
-    fn D3DKMTOpenAdapterFromLuid(p: *mut OpenFromLuid) -> i32;
-    fn D3DKMTQueryAdapterInfo(p: *mut QueryInfo) -> i32;
-    fn D3DKMTCloseAdapter(p: *mut u32) -> i32;
+// The D3DKMT thunks are looked up when first needed, not linked: the GNU (mingw) import library binds them to a gdi32.dll
+// that newer Windows builds do not export them from, and a missing import stops the exe before main ("entry point not found").
+type OpenFn = unsafe extern "system" fn(*mut OpenFromLuid) -> i32;
+type QueryFn = unsafe extern "system" fn(*mut QueryInfo) -> i32;
+type CloseFn = unsafe extern "system" fn(*mut u32) -> i32;
+
+struct Kmt {
+    open: OpenFn,
+    query: QueryFn,
+    close: CloseFn,
+}
+
+fn kmt() -> Option<&'static Kmt> {
+    static KMT: std::sync::OnceLock<Option<Kmt>> = std::sync::OnceLock::new();
+    KMT.get_or_init(|| unsafe {
+        for dll in ["gdi32.dll", "gdi32full.dll", "api-ms-win-dx-d3dkmt-l1-1-0.dll", "ext-ms-win-gdi-dxgkrnl-l1-1-0.dll"] {
+            let lib = LoadLibraryExW(wide(dll).as_ptr(), null_mut(), 0x800); // LOAD_LIBRARY_SEARCH_SYSTEM32
+            if lib.is_null() {
+                continue;
+            }
+            let (o, q, c) = (
+                GetProcAddress(lib, c"D3DKMTOpenAdapterFromLuid".as_ptr()),
+                GetProcAddress(lib, c"D3DKMTQueryAdapterInfo".as_ptr()),
+                GetProcAddress(lib, c"D3DKMTCloseAdapter".as_ptr()),
+            );
+            if !o.is_null() && !q.is_null() && !c.is_null() {
+                return Some(Kmt { open: std::mem::transmute(o), query: std::mem::transmute(q), close: std::mem::transmute(c) });
+            }
+        }
+        None
+    })
+    .as_ref()
 }
 
 #[repr(C)]
@@ -100,17 +127,18 @@ fn directx_level(adapter: *mut c_void) -> String {
 
 /// Температура ядра GPU, °C — через D3DKMT_ADAPTER_PERFDATA (работает у NVIDIA, AMD и Intel, если драйвер её отдаёт).
 pub fn temperature(luid: (u32, i32)) -> Option<f32> {
+    let k = kmt()?;
     unsafe {
         let mut open = OpenFromLuid { low: luid.0, high: luid.1, handle: 0 };
-        if D3DKMTOpenAdapterFromLuid(&mut open) != 0 {
+        if (k.open)(&mut open) != 0 {
             return None;
         }
         // D3DKMT_ADAPTER_PERFDATA: PhysicalAdapterIndex(4)+выравн.(4), 5×u64, затем FanRPM, Power, Temperature (в 0,1 °C), PowerStateOverride
         let mut perf = [0u8; 64];
         let mut q = QueryInfo { handle: open.handle, ty: 62 /*KMTQAITYPE_ADAPTERPERFDATA*/, data: perf.as_mut_ptr() as *mut c_void, size: perf.len() as u32 };
-        let ok = D3DKMTQueryAdapterInfo(&mut q) == 0;
+        let ok = (k.query)(&mut q) == 0;
         let mut h = open.handle;
-        D3DKMTCloseAdapter(&mut h);
+        (k.close)(&mut h);
         if !ok {
             return None;
         }
@@ -165,16 +193,17 @@ fn devices(class: winapi::shared::guiddef::GUID) -> Vec<Device> {
 fn adapter_address(luid: (u32, i32)) -> Option<(u32, u32, u32)> {
     #[repr(C)]
     struct Address { bus: u32, device: u32, function: u32 }
+    let k = kmt()?;
     unsafe {
         let mut open = OpenFromLuid { low: luid.0, high: luid.1, handle: 0 };
-        if D3DKMTOpenAdapterFromLuid(&mut open) != 0 {
+        if (k.open)(&mut open) != 0 {
             return None;
         }
         let mut a = Address { bus: 0, device: 0, function: 0 };
         let mut q = QueryInfo { handle: open.handle, ty: 6 /*KMTQAITYPE_ADAPTERADDRESS*/, data: &mut a as *mut _ as *mut c_void, size: std::mem::size_of::<Address>() as u32 };
-        let ok = D3DKMTQueryAdapterInfo(&mut q) == 0;
+        let ok = (k.query)(&mut q) == 0;
         let mut h = open.handle;
-        D3DKMTCloseAdapter(&mut h);
+        (k.close)(&mut h);
         ok.then_some((a.bus, a.device, a.function))
     }
 }
