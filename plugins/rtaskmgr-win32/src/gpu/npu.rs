@@ -55,11 +55,12 @@ fn compute_adapters() -> Vec<Found> {
         list.into_iter().map(|a| {
             let luid = (a.low, a.high);
             let (mut ty, mut memory) = (0u32, [0u64; 3]); // D3DKMT_SEGMENTSIZEINFO: dedicated video, dedicated system, shared
-            let info = |ty: u32, data: *mut c_void, size: u32| D3DKMTQueryAdapterInfo(&mut QueryInfo { handle: a.handle, ty, data, size }) == 0;
+            let k = match kmt() { Some(k) => k, None => return Found { luid, ty: 0, address: None, shared: 0 } };
+            let info = |ty: u32, data: *mut c_void, size: u32| (k.query)(&mut QueryInfo { handle: a.handle, ty, data, size }) == 0;
             info(15 /*KMTQAITYPE_ADAPTERTYPE*/, &mut ty as *mut _ as *mut c_void, 4);
             info(3 /*KMTQAITYPE_GETSEGMENTSIZE*/, memory.as_mut_ptr() as *mut c_void, 24);
             let mut handle = a.handle;
-            D3DKMTCloseAdapter(&mut handle);
+            (k.close)(&mut handle);
             Found { luid, ty, address: adapter_address(luid), shared: memory[2] }
         }).collect()
     }
