@@ -9,7 +9,15 @@ pub(super) const LAST: usize = FIRST + 1 + ALL.len();
 
 /// The choice, for every window of this user; no file = as the bar.
 fn file() -> PathBuf { icons_marker().with_file_name("folder-style.txt") }
-fn saved() -> OwnStyle { OwnStyle::parse(&fs::read_to_string(file()).unwrap_or_default()) }
+fn saved() -> OwnStyle { saved_from(fs::read_to_string(file()).ok()) }
+
+/// Senza scelta salvata WinDesk usa Sakura: sfondo chiaro rosa pastello (niente bianco né grigio). "Come la barra" resta selezionabile.
+fn saved_from(text: Option<String>) -> OwnStyle {
+    match text {
+        Some(t) if !t.trim().is_empty() => OwnStyle::parse(&t),
+        _ => OwnStyle::Fixed(style::Style::Sakura),
+    }
+}
 
 /// Takes the saved choice: at the start, and when a window (this one too) broadcasts a new look.
 pub(super) fn load() { style::set_own_style(saved()); }
@@ -60,5 +68,13 @@ mod tests {
         assert_eq!(all[..2], [OwnStyle::Bar, OwnStyle::Windows]);
         assert_eq!(all[2..], ALL.map(OwnStyle::Fixed));
         assert_eq!((choice(FIRST - 1), choice(LAST + 1)), (OwnStyle::Bar, OwnStyle::Bar));
+    }
+
+    #[test]
+    fn the_default_is_light_and_pastel_but_the_choice_is_kept() {
+        assert_eq!(saved_from(None), OwnStyle::Fixed(style::Style::Sakura));
+        assert!(style::Style::Sakura.light());
+        assert_eq!(saved_from(Some("bar".into())), OwnStyle::Bar);
+        assert_eq!(saved_from(Some("win11-dark".into())), OwnStyle::Fixed(style::Style::Win11Dark));
     }
 }

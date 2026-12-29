@@ -101,6 +101,13 @@ mod tests {
     }
 
     #[test]
+    fn compact_is_the_default_until_the_user_picks_normal_spacing() {
+        assert!(crate::compact_wanted(false, false), "nessuna scelta: compatta");
+        assert!(crate::compact_wanted(true, false));
+        assert!(!crate::compact_wanted(false, true), "scelto lo spazio normale");
+    }
+
+    #[test]
     fn the_switch_selects_the_spacing() {
         assert_eq!(metrics(false), NORMAL);
         assert_eq!(metrics(true), COMPACT_SPACING);

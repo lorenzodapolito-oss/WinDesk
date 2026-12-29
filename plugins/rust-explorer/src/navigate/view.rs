@@ -54,12 +54,14 @@ pub(crate) fn set_thumbs(h: HWND, on: bool) { if ST.with_borrow(|st| st.thumbs) 
 pub(crate) fn toggle_compact() {
     let on = !compact::on();
     compact::set(on);
-    let f = compact_marker();
+    let (f, g) = (compact_marker(), spacious_marker());
+    if let Some(d) = f.parent() { let _ = fs::create_dir_all(d); }
     if on {
-        if let Some(d) = f.parent() { let _ = fs::create_dir_all(d); }
         let _ = fs::write(&f, "");
+        let _ = fs::remove_file(&g);
     } else {
         let _ = fs::remove_file(&f);
+        let _ = fs::write(&g, "");
     }
     if desk() { return; } // the desktop lays its icons out itself
     let (main_list, glist, active) = ST.with_borrow(|st| (st.main_list, st.glist, st.list));

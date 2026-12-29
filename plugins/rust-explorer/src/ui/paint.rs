@@ -170,7 +170,7 @@ pub(crate) unsafe fn paint_chrome(hwnd: HWND) {
     for (k, r, g, enabled) in [(BACK, l.back, "\u{E72B}", can_back), (FWD, l.fwd, "\u{E72A}", can_fwd), (UP, l.up, "\u{E74A}", true), (RELOAD, l.reload, "\u{E72C}", true), (SEARCH, l.search, "\u{E721}", true), (VIEW, l.view, if thumbs { "\u{E80A}" } else { "\u{E8FD}" }, true), (MORE, l.more, "\u{E712}", true)] {
         if r.right <= r.left { continue; }
         if enabled { glow(dc, k, r, pal().bg, pal().hover, sc(8), hot == k); }
-        text(dc, g, r, if enabled { pal().text } else { off() }, DT_CENTER);
+        text(dc, g, r, if enabled { pal().accent } else { off() }, DT_CENTER);
     }
     // the details pane toggle: lit while the pane is shown
     if l.side.right > l.side.left {
@@ -185,7 +185,7 @@ pub(crate) unsafe fn paint_chrome(hwnd: HWND) {
     if l.new.right > l.new.left {
         glow(dc, NEW, l.new, pal().bg, pal().hover, sc(8), hot == NEW);
         SelectObject(dc, f_glyph);
-        text(dc, "\u{E710}", rc(l.new.left + sc(10), l.new.top, l.new.left + sc(26), l.new.bottom), pal().text, DT_CENTER);
+        text(dc, "\u{E710}", rc(l.new.left + sc(10), l.new.top, l.new.left + sc(26), l.new.bottom), pal().accent, DT_CENTER);
         if l.new.right - l.new.left > sc(36) {
             SelectObject(dc, f_txt);
             text(dc, new_label(), rc(l.new.left + sc(30), l.new.top, l.new.right - sc(20), l.new.bottom), pal().text, DT_LEFT);
@@ -197,7 +197,7 @@ pub(crate) unsafe fn paint_chrome(hwnd: HWND) {
 
     for (i, r) in l.cmds.iter().enumerate() {
         glow(dc, CMD + i as i32, *r, pal().bg, pal().hover, sc(8), hot == CMD + i as i32);
-        text(dc, CMD_GLYPHS[i], *r, pal().text, DT_CENTER);
+        text(dc, CMD_GLYPHS[i], *r, pal().accent, DT_CENTER);
     }
 
     // address pill: accent outline while it is being edited

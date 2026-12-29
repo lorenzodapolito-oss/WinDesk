@@ -164,12 +164,7 @@ pub unsafe fn list_draw(lp: LPARAM) -> LRESULT {
             clear_below_rows(list, dc, cr, n);
             // The Explorer list theme draws column lines in the body, but the rows painted above cover them. Draw the
             // dividers over the whole body so they pass over the rows too, aligned with the header separators.
-            let cw = get_metrics().1;
-            let mut x = 0;
-            for w in cw {
-                x += w;
-                if x > 1 && x <= cr.right { fill(dc, rc(x - 1, top, x, cr.bottom), pal().line, 0); }
-            }
+            // nessuna riga verticale tra le colonne (scelta di WinDesk)
             if n == 0 {
                 // an empty folder says so instead of showing a blank list
                 let (f_big, f_txt) = (kept_font(40, 400, winrust_common::style::icon_face()) as HFONT, kept_font(14, 400, ui_face()) as HFONT);

@@ -36,8 +36,22 @@ fn resolve_island_rest(rest: Option<u32>, slim: Option<u32>, keep_open: Option<u
     ISLAND_REST_LINE
 }
 
+/// Prima partenza di WinDesk: la barra nasconde Cerca, Visualizzazione attività e l'ingranaggio. Le tre scelte restano
+/// modificabili dalle impostazioni; il segno `topbar-windesk-defaults.txt` fa sì che avvenga una volta sola.
+fn first_run_defaults(dir: &std::path::Path) {
+    let marker = dir.join("topbar-windesk-defaults.txt");
+    if marker.exists() { return; }
+    for f in ["topbar-no-search.txt", "topbar-no-taskview.txt", "topbar-no-gear.txt"] {
+        let p = dir.join(f);
+        if !p.exists() { let _ = std::fs::write(p, "1"); }
+    }
+    let _ = std::fs::write(marker, "1");
+}
+
 pub(super) fn opt_vals() -> &'static [std::sync::atomic::AtomicU32; OPTS.len()] {
     OPT_VALS.get_or_init(|| {
+        #[cfg(not(test))]
+        if std::env::var_os("APPDATA").is_some_and(|a| !a.is_empty()) { first_run_defaults(&appdata_file("")); }
         let raw = OPTS.map(|(_, f)| read_opt_file(f));
         let mut vals = raw.map(|v| v.unwrap_or(0));
         vals[Opt::IslandRest as usize] = resolve_island_rest(
@@ -286,5 +300,26 @@ mod tests {
         assert_eq!(resolve_island_rest(None, Some(0), Some(1)), ISLAND_REST_PILL);
         assert_eq!(resolve_island_rest(None, Some(0), None), ISLAND_REST_LINE);
         assert_eq!(resolve_island_rest(None, None, None), ISLAND_REST_LINE);
+    }
+}
+
+#[cfg(test)]
+mod first_run_tests {
+    use super::*;
+
+    #[test]
+    fn the_first_start_hides_search_task_view_and_gear_once() {
+        let d = std::env::temp_dir().join(format!("winrust-topbar-first-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        first_run_defaults(&d);
+        for f in ["topbar-no-search.txt", "topbar-no-taskview.txt", "topbar-no-gear.txt"] {
+            assert_eq!(std::fs::read_to_string(d.join(f)).unwrap(), "1");
+        }
+        // l'utente li rimostra: la seconda partenza non li nasconde di nuovo
+        std::fs::remove_file(d.join("topbar-no-gear.txt")).unwrap();
+        first_run_defaults(&d);
+        assert!(!d.join("topbar-no-gear.txt").exists());
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

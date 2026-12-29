@@ -20,16 +20,12 @@ struct Found { icon: i32, asked: bool }
 
 fn dir() -> PathBuf { PathBuf::from(env::var_os("APPDATA").unwrap_or_default()).join("rust-explorer") }
 
-fn load_in(dir: &Path) -> bool { dir.join(FILE).exists() }
+/// Acceso per impostazione predefinita (WinDesk): il file contiene "0" solo se l'utente lo ha spento.
+fn load_in(dir: &Path) -> bool { fs::read_to_string(dir.join(FILE)).map_or(true, |s| s.trim() != "0") }
 
 fn set_in(dir: &Path, on: bool) {
-    let p = dir.join(FILE);
-    if on {
-        let _ = fs::create_dir_all(dir);
-        let _ = fs::write(p, "1");
-    } else {
-        let _ = fs::remove_file(p);
-    }
+    let _ = fs::create_dir_all(dir);
+    let _ = fs::write(dir.join(FILE), if on { "1" } else { "0" });
 }
 
 /// Coloured icons in the left pane are switched on.
@@ -162,7 +158,7 @@ mod tests {
     fn the_choice_is_kept() {
         let tmp = std::env::temp_dir().join(format!("winrust-nav-icons-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp);
-        assert!(!load_in(&tmp), "off when missing");
+        assert!(load_in(&tmp), "on when missing (default di WinDesk)");
         set_in(&tmp, true);
         assert!(load_in(&tmp));
         set_in(&tmp, false);

@@ -19,6 +19,10 @@ pub(crate) fn thumb_size_file() -> PathBuf { icons_marker().with_file_name("fold
 pub(crate) fn thumbs_marker() -> PathBuf { icons_marker().with_file_name("folder-thumbs") }
 /// Present: folder windows show the compact spacing, "Decrease space between items" (#1786).
 pub(crate) fn compact_marker() -> PathBuf { icons_marker().with_file_name("folder-compact") }
+/// L'utente ha scelto lo spazio normale: la visualizzazione compatta è quella predefinita di WinDesk.
+pub(crate) fn spacious_marker() -> PathBuf { icons_marker().with_file_name("folder-spacious") }
+/// La visualizzazione compatta è attiva: sì, salvo che l'utente abbia scelto lo spazio normale.
+pub(crate) fn compact_wanted(compact: bool, spacious: bool) -> bool { compact || !spacious }
 /// The size last picked, in logical pixels; 64 by default (the fixed 96 px of before on a 150% screen).
 pub(crate) fn saved_thumb_size() -> i32 {
     fs::read_to_string(thumb_size_file()).ok().and_then(|s| s.trim().parse().ok()).filter(|v| THUMB_SIZES.contains(v)).unwrap_or(64)
