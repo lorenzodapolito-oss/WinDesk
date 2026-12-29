@@ -11,6 +11,8 @@ use winapi::um::winuser::*;
 mod actions;
 mod clicks;
 mod columns;
+mod hscroll;
+pub(crate) use hscroll::draw_bar;
 mod keyboard;
 mod layout;
 pub mod looks;
@@ -25,7 +27,9 @@ pub use columns::HeadDrag;
 pub use layout::{ICON_BTN_W, REPAINT_TIMER, TOAST_TIMER};
 pub use menus::set_menu_theme;
 pub use navigate::{EDIT_KEYS, LIST_KEYS};
-pub(crate) use search_edit::new_search_edit;
+pub(crate) use search_edit::{
+    SEARCH_MAX_LOGICAL, SEARCH_MIN_LOGICAL, new_search_edit, search_cue_for_width, search_min_w, search_placeholder,
+};
 #[cfg(test)]
 pub use row_actions::descendants;
 
@@ -63,6 +67,7 @@ pub enum Hit {
     Row(usize),
     Chevron(usize),
     VBar,
+    HBar,
     PerfItem(usize),
     Setting(usize),
 }
@@ -76,6 +81,7 @@ pub struct Lay {
     pub band: R,
     pub title: R,
     pub search: R,
+    pub search_cue: &'static str,
     pub buttons: Vec<(R, Btn, &'static str, char)>,
     pub body: R,
     pub header: R,
@@ -83,6 +89,11 @@ pub struct Lay {
     /// The shown columns, left to right, as indices in `columns()`; `col_x` has their borders, one more than columns.
     pub cols: Vec<usize>,
     pub col_x: Vec<i32>,
+    /// The columns' own widths in pixels, and how far the table can be scrolled sideways (`hscroll`).
+    pub col_w: Vec<i32>,
+    pub hmax: i32,
+    /// The right edge of the first column, which stays in place.
+    pub pin: i32,
     pub vbar: R,
     pub perf_list: R,
     pub perf_items: Vec<R>,
@@ -116,6 +127,9 @@ pub struct Ui {
     pub mouse: (i32, i32),
     pub scroll: f64,
     pub drag: Option<(i32, f64)>,
+    /// Sideways position of a table, and the drag of its bar: (x of the press, the position then).
+    pub hscroll: f64,
+    pub hdrag: Option<(i32, f64)>,
     pub perf_sel: PerfKind,
     pub toast: Option<(String, Instant)>,
     pub tip: Option<(String, (i32, i32))>,
@@ -181,6 +195,9 @@ pub enum Act {
     CpuGraph(u8),
     ToggleKernelTimes,
     ToggleSummary,
+    HideGpu(usize),
+    ToggleHideVirtualGpus,
+    ShowHiddenGpus,
     RefreshNow,
     SetSpeed(u8),
     CopyPerf,
@@ -222,6 +239,7 @@ pub struct App {
     pub scale: f64,
     pub edit_brush: Cell<isize>,
     pub search_rect: Cell<R>,
+    pub search_cue: Cell<&'static str>,
     pub run_rect: Cell<R>,
     pub last_tick: Cell<Instant>,
     /// What the table on screen shows, part by part.
@@ -240,6 +258,7 @@ pub type StartupRead = (u32, Vec<crate::startup::Item>);
 
 pub const GATHERED: u32 = WM_APP + 0x51;
 pub const STARTUP_READ: u32 = WM_APP + 0x52;
+pub const STARTUP_SET: u32 = WM_APP + 0x53;
 
 pub(super) fn layout_log_path() -> Option<&'static std::ffi::OsString> {
     static P: std::sync::OnceLock<Option<std::ffi::OsString>> = std::sync::OnceLock::new();

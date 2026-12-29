@@ -26,7 +26,9 @@ impl App {
             return;
         }
         let report = |what: &str, ok: usize| {
-            self.toast(&if ok == pids.len() { tf!("{what}: готово ({ok})", "{what}: done ({ok})", it: "{what}: fatto ({ok})", ar: "{what}: تم ({ok})", ja: "{what}: 完了 ({ok})", pt: "{what}: concluído ({ok})", zh: "{what}：完成（{ok}）", es: "{what}: listo ({ok})", de: "{what}: erledigt ({ok})", fr: "{what} : terminé ({ok})", tr: "{what}: tamamlandı ({ok})", tw: "{what}：已完成（{ok}）", uk: "{what}: готово ({ok})") } else { tf!("{what}: удалось {ok} из {} — для остальных нужны права администратора{}", "{what}: {ok} of {} succeeded - the rest need administrator rights{}", it: "{what}: riusciti {ok} su {} - per gli altri servono i diritti di amministratore{}", ar: "{what}: نجحت {ok} من {} - والباقي يحتاج صلاحيات المسؤول{}", ja: "{what}: {} 件中 {ok} 件が成功しました。残りは管理者権限が必要です{}", pt: "{what}: {ok} de {} concluídos - o restante exige direitos de administrador{}", zh: "{what}：{ok} 个成功，共 {} 个——其余需要管理员权限{}", es: "{what}: {ok} de {} correctos; el resto necesita permisos de administrador{}", de: "{what}: {ok} von {} erfolgreich - für den Rest sind Administratorrechte nötig{}", fr: "{what} : {ok} sur {} ont réussi ; les autres nécessitent les droits d’administrateur{}", tr: "{what}: {ok} / {} başarılı; kalanlar için yönetici izni gerekiyor{}", tw: "{what}：已完成 {ok}/{} 個——其餘需要系統管理員權限{}", uk: "{what}: вдалося {ok} з {} — для решти потрібні права адміністратора{}", pids.len(), if self.data.borrow().is_admin { "" } else { t!(" (меню «…» → «Перезапустить от имени администратора»)", " (menu '…' → 'Restart as administrator')", it: " (menu '…' → 'Riavvia come amministratore')", ar: " (القائمة '…' → 'إعادة التشغيل كمسؤول')", ja: " (メニュー「…」→「管理者として再起動」)", pt: " (menu '…' → 'Reiniciar como administrador')", zh: " （菜单「…」→「以管理员身份重启」）", es: " (menú «…» → «Reiniciar como administrador»)", de: " (Menü „…“ → „Als Administrator neu starten“)", fr: " (menu « … » → « Redémarrer en tant qu’administrateur »)", tr: " (menü '…' → 'Yönetici olarak yeniden başlat')", tw: " （選單「…」→「以系統管理員身分重新啟動」）", uk: " (меню «…» → «Перезапустити від імені адміністратора»)") }) });
+            self.toast(&if ok == pids.len() { tf!("{what}: готово ({ok})", "{what}: done ({ok})", it: "{what}: fatto ({ok})", ar: "{what}: تم ({ok})", ja: "{what}: 完了 ({ok})", pt: "{what}: concluído ({ok})", zh: "{what}：完成（{ok}）", es: "{what}: listo ({ok})", de: "{what}: erledigt ({ok})", fr: "{what} : terminé ({ok})", tr: "{what}: tamamlandı ({ok})", tw: "{what}：已完成（{ok}）", uk: "{what}: готово ({ok})") } else {
+                tf!("{what}: удалось {ok} из {}", "{what}: {ok} of {} succeeded", it: "{what}: {ok} di {} riusciti", ar: "{what}: نجحت {ok} من {}", ja: "{what}: {ok} / {} 成功", pt: "{what}: {ok} de {} concluídos", zh: "{what}: 成功 {ok} / {}", cs: "{what}: úspěch {ok} z {}", es: "{what}: {ok} de {} completados", de: "{what}: {ok} von {} erfolgreich", fr: "{what}: {ok} sur {} réussis", tr: "{what}: {ok} / {} başarılı", tw: "{what}: 成功 {ok} / {}", ko: "{what}: {ok} / {} 성공", uk: "{what}: успішно {ok} з {}", pids.len())
+            });
         };
         match act {
             Act::EndTask => {
@@ -144,19 +146,23 @@ impl App {
             }
             _ => return,
         };
-        let msg = {
-            let d = self.data.borrow();
-            match d.startup.iter().flatten().find(|s| s.key() == row.key) {
-                Some(it) => match startup::set_enabled(it, on) {
-                    Ok(()) => format!("«{}»: {}", it.name, if on { t!("включено", "enabled", it: "abilitato", ar: "مفعّل", ja: "有効", pt: "ativado", zh: "已启用", es: "habilitado", de: "aktiviert", fr: "activé", tr: "etkin", tw: "已啟用", uk: "увімкнено") } else { t!("отключено — не будет запускаться при входе в Windows", "disabled - will not start with Windows", it: "disabilitato - non verrà avviato con Windows", ar: "معطّل - لن يبدأ مع Windows", ja: "無効 - Windows と同時に起動しません", pt: "desativado - não vai iniciar com o Windows", zh: "已禁用——不会随 Windows 启动", es: "deshabilitado: no se iniciará con Windows", de: "deaktiviert - startet nicht mit Windows", fr: "désactivé — ne démarrera pas avec Windows", tr: "devre dışı; Windows ile başlamayacak", tw: "已停用——不會隨 Windows 啟動", uk: "вимкнено — не запускатиметься під час входу до Windows") }),
-                    Err(5) => tf!("«{}»: нужны права администратора", "'{}': administrator rights needed", it: "'{}': servono i diritti di amministratore", ar: "'{}': يلزم صلاحيات المسؤول", ja: "'{}': 管理者権限が必要です", pt: "'{}': direitos de administrador necessários", zh: "「{}」：需要管理员权限", es: "«{}»: se necesitan permisos de administrador", de: "„{}“: Administratorrechte erforderlich", fr: "« {} » : droits d’administrateur requis", tr: "'{}': yönetici izni gerekiyor", tw: "「{}」：需要系統管理員權限", uk: "«{}»: потрібні права адміністратора", it.name),
-                    Err(e) => tf!("«{}»: ошибка Win32 {e}", "'{}': Win32 error {e}", it: "'{}': errore Win32 {e}", ar: "'{}': خطأ Win32 {e}", ja: "'{}': Win32 エラー {e}", pt: "'{}': erro Win32 {e}", zh: "「{}」：Win32 错误 {e}", es: "«{}»: error de Win32 {e}", de: "„{}“: Win32-Fehler {e}", fr: "« {} » : erreur Win32 {e}", tr: "'{}': Win32 hatası {e}", tw: "「{}」：Win32 錯誤 {e}", uk: "«{}»: помилка Win32 {e}", it.name),
-                },
-                None => return,
-            }
-        };
+        let item = self.data.borrow().startup.iter().flatten().find(|s| s.key() == row.key).cloned();
+        let Some(item) = item else { return };
+        let hwnd = self.win.handle.hwnd().map_or(0, |h| h as usize);
+        startup::switch(item, on, hwnd, move || unsafe {
+            PostMessageW(hwnd as _, STARTUP_SET, 0, 0);
+        });
+    }
+
+    pub fn on_startup_set(&self) {
+        for startup::Switched { name, on, result } in startup::take_done() {
+            self.toast(&match result {
+                Ok(()) => format!("«{}»: {}", name, if on { t!("включено", "enabled", it: "abilitato", ar: "مفعّل", ja: "有効", pt: "ativado", zh: "已启用", es: "habilitado", de: "aktiviert", fr: "activé", tr: "etkin", tw: "已啟用", uk: "увімкнено") } else { t!("отключено — не будет запускаться при входе в Windows", "disabled - will not start with Windows", it: "disabilitato - non verrà avviato con Windows", ar: "معطّل - لن يبدأ مع Windows", ja: "無効 - Windows と同時に起動しません", pt: "desativado - não vai iniciar com o Windows", zh: "已禁用——不会随 Windows 启动", es: "deshabilitado: no se iniciará con Windows", de: "deaktiviert - startet nicht mit Windows", fr: "désactivé — ne démarrera pas avec Windows", tr: "devre dışı; Windows ile başlamayacak", tw: "已停用——不會隨 Windows 啟動", uk: "вимкнено — не запускатиметься під час входу до Windows") }),
+                Err(startup::DECLINED) => tf!("«{}»: нужны права администратора", "'{}': administrator rights needed", it: "'{}': servono i diritti di amministratore", ar: "'{}': يلزم صلاحيات المسؤول", ja: "'{}': 管理者権限が必要です", pt: "'{}': direitos de administrador necessários", zh: "「{}」：需要管理员权限", es: "«{}»: se necesitan permisos de administrador", de: "„{}“: Administratorrechte erforderlich", fr: "« {} » : droits d’administrateur requis", tr: "'{}': yönetici izni gerekiyor", tw: "「{}」：需要系統管理員權限", uk: "«{}»: потрібні права адміністратора", name),
+                Err(e) => tf!("«{}»: ошибка Win32 {e}", "'{}': Win32 error {e}", it: "'{}': errore Win32 {e}", ar: "'{}': خطأ Win32 {e}", ja: "'{}': Win32 エラー {e}", pt: "'{}': erro Win32 {e}", zh: "「{}」：Win32 错误 {e}", es: "«{}»: error de Win32 {e}", de: "„{}“: Win32-Fehler {e}", fr: "« {} » : erreur Win32 {e}", tr: "'{}': Win32 hatası {e}", tw: "「{}」：Win32 錯誤 {e}", uk: "«{}»: помилка Win32 {e}", name),
+            });
+        }
         self.load_startup();
-        self.toast(&msg);
     }
 
     pub(super) fn act_boost(&self, row: &Row, act: Act) {

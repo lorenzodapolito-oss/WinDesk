@@ -41,8 +41,10 @@ impl App {
         }
         let mut widths: Vec<i32> = all.iter().map(|b| if b.1.is_empty() { px(ICON_BTN_W) } else { g.text_w(b.1, Font::Ui) + px(48.0) }).collect();
         let search_l = title.l + (g.text_w(page_title(ui.page), Font::Title) + px(20.0)).max(px(190.0));
+        let cue_w = g.text_w(search_placeholder(), Font::Ui);
+        let need_search = search_min_w(cue_w, s);
         if ui.page_has_search() {
-            let room = right - search_l - px(160.0 + 12.0) - px(4.0) * all.len() as i32;
+            let room = right - search_l - need_search - px(12.0) - px(4.0) * all.len() as i32;
             fit_buttons(&mut widths, px(ICON_BTN_W), room);
         }
         for ((btn, label, glyph), bw) in all.into_iter().zip(widths).rev() {
@@ -52,9 +54,10 @@ impl App {
         }
         buttons.reverse();
         let btn_left = buttons.first().map_or(band.r, |b| b.0.l);
-        let sw = px(440.0).min((btn_left - px(12.0) - search_l).max(px(160.0)));
+        let sw = px(SEARCH_MAX_LOGICAL).max(need_search).min((btn_left - px(12.0) - search_l).max(px(SEARCH_MIN_LOGICAL)));
         let sx = ((band.l + btn_left) / 2 - sw / 2 + px(60.0)).min(btn_left - px(12.0) - sw).max(search_l);
         let search = R::new(sx, px(10.0), sx + sw, px(10.0 + 32.0));
+        let search_cue = search_cue_for_width(sw, cue_w, s, lang!());
         let body = R::new(nav_w, band.b, w, h);
         let mut lay = Lay {
             client: R::new(0, 0, w, h),
@@ -64,12 +67,16 @@ impl App {
             band,
             title,
             search,
+            search_cue,
             buttons,
             body,
             header: R::new(0, 0, 0, 0),
             rows_area: R::new(0, 0, 0, 0),
             cols: vec![],
             col_x: vec![],
+            col_w: vec![],
+            hmax: 0,
+            pin: 0,
             vbar: R::new(0, 0, 0, 0),
             perf_list: R::new(0, 0, 0, 0),
             perf_items: vec![],
@@ -91,14 +98,10 @@ impl App {
             lay.rows_area = R::new(body.l, body.t + hh, body.r, body.b);
             lay.cols = order::shown(&order::whole(d.cfg.cols.get(&(ui.page as usize)), cols.len()));
             let fixed: f64 = lay.cols.iter().map(|&i| col_width(&d.cfg, ui.page, i, cols[i].w)).sum();
-            let rest = (body.w() as f64 - fixed * s).max(px(140.0) as f64);
-            let mut x = body.l;
-            lay.col_x.push(x);
-            for &i in &lay.cols {
-                let w = col_width(&d.cfg, ui.page, i, cols[i].w);
-                x += if cols[i].w == 0.0 { rest as i32 } else { px(w) };
-                lay.col_x.push(x);
-            }
+            let rest = (body.w() as f64 - fixed * s).max(px(140.0) as f64) as i32;
+            lay.col_w = lay.cols.iter().map(|&i| if cols[i].w == 0.0 { rest } else { px(col_width(&d.cfg, ui.page, i, cols[i].w)) }).collect();
+            (lay.col_x, lay.hmax) = hscroll::borders(body.l, body.r, &lay.col_w, ui.hscroll as i32);
+            lay.pin = body.l + lay.col_w.first().copied().unwrap_or(0);
             lay.vbar = lay.rows_area;
         }
         match ui.page {
@@ -191,9 +194,10 @@ impl App {
                 let area_h = self.scroll_area_h(&ui, &lay);
                 let max_scroll = (self.content_height(&g, &ui, &lay, &d) - area_h).max(0.0);
                 ui.scroll = ui.scroll.clamp(0.0, max_scroll);
+                ui.hscroll = ui.hscroll.clamp(0.0, lay.hmax as f64);
                 ui.lay = Some(lay);
                 // the wheel and the refresh move rows under a pointer that stands still
-                if ui.hover_list && ui.drag.is_none() && ui.col_drag.is_none() && ui.head_drag.is_none() {
+                if ui.hover_list && ui.drag.is_none() && ui.hdrag.is_none() && ui.col_drag.is_none() && ui.head_drag.is_none() {
                     ui.hit = self.hit_test(&ui, ui.mouse.0, ui.mouse.1);
                 }
                 let ui = &*ui;
@@ -253,9 +257,14 @@ impl App {
         if self.search_rect.get() != r || self.search.visible() != show {
             self.search_rect.set(r);
             let lg = |v: i32| (v as f64 / s).round() as i32;
-            self.search.set_position(lg(r.l) + 10, lg(r.t) + 7);
-            self.search.set_size((lg(r.w()) - 44).max(40) as u32, 20);
+            if let Some(h) = self.search.handle.hwnd() {
+                sys::place(h, s, (lg(r.l) + 10, lg(r.t) + 7), ((lg(r.w()) - 44).max(40), 20));
+            }
             self.search.set_visible(show);
+        }
+        if self.search_cue.get() != lay.search_cue {
+            self.search_cue.set(lay.search_cue);
+            self.search.set_placeholder_text(Some(lay.search_cue));
         }
     }
 

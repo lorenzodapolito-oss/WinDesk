@@ -9,7 +9,7 @@ impl App {
             Act::Exit => return self.quit(),
             Act::RelaunchAdmin => {
                 self.save_settings(); // the new instance reads them at start: same page, same columns
-                if sys::relaunch_as_admin("") {
+                if sys::relaunch_as_admin("--restart-admin") {
                     return self.quit();
                 }
                 return self.toast(t!("Запуск от имени администратора отменён", "Running as administrator was cancelled", it: "L'esecuzione come amministratore è stata annullata", ar: "أُلغي التشغيل كمسؤول", ja: "管理者としての実行がキャンセルされました", pt: "A execução como administrador foi cancelada", zh: "已取消以管理员身份运行", es: "Se canceló la ejecución como administrador", de: "Das Ausführen als Administrator wurde abgebrochen", fr: "Le lancement en tant qu’administrateur a été annulé", tr: "Yönetici olarak çalıştırma iptal edildi", tw: "已取消以系統管理員身分執行", uk: "Запуск від імені адміністратора скасовано"));
@@ -116,6 +116,26 @@ impl App {
                 self.save_settings();
                 return self.invalidate();
             }
+            Act::HideGpu(i) => {
+                {
+                    let mut d = self.data.borrow_mut();
+                    if let Some(name) = d.gpus.get(i).map(|g| g.adapter.name.clone()) {
+                        crate::gpu::filter::add_hidden_name(&mut d.cfg.hide_gpu, &name);
+                    }
+                }
+                return self.refresh_perf_gpu_visibility();
+            }
+            Act::ToggleHideVirtualGpus => {
+                {
+                    let mut d = self.data.borrow_mut();
+                    d.cfg.hide_virtual_gpu = !d.cfg.hide_virtual_gpu;
+                }
+                return self.refresh_perf_gpu_visibility();
+            }
+            Act::ShowHiddenGpus => {
+                self.data.borrow_mut().cfg.hide_gpu.clear();
+                return self.refresh_perf_gpu_visibility();
+            }
             // целый такт, а не только сбор данных: и сообщения правил, и таблицы, и перерисовка (в том числе на паузе)
             Act::RefreshNow => return self.tick(),
             Act::SetSpeed(v) => {
@@ -177,6 +197,26 @@ impl App {
         self.act_process(&row, act);
     }
 
+
+    fn refresh_perf_gpu_visibility(&self) {
+        let new_sel = {
+            let d = self.data.borrow();
+            let kinds = perf_kinds(&d);
+            crate::gpu::filter::fallback_perf_sel(self.ui.borrow().perf_sel, &kinds)
+        };
+        {
+            let mut ui = self.ui.borrow_mut();
+            if ui.perf_sel != new_sel {
+                ui.perf_sel = new_sel;
+                ui.scroll = 0.0;
+                ui.drag = None;
+            }
+            ui.lay = None;
+        }
+        self.data.borrow_mut().want_gpu_temp = matches!(new_sel, PerfKind::Gpu(_));
+        self.save_settings();
+        self.invalidate();
+    }
 
     pub(super) fn confirm(&self, text: &str) -> bool {
         let p = nwg::MessageParams { title: t!("Подтверждение", "Confirmation", it: "Conferma", ar: "التأكيد", ja: "確認", pt: "Confirmação", zh: "确认", es: "Confirmación", de: "Bestätigung", tr: "Onay", tw: "確認", uk: "Підтвердження"), content: text, buttons: nwg::MessageButtons::YesNo, icons: nwg::MessageIcons::Warning };

@@ -31,6 +31,7 @@ pub fn perf_items_for<'a>(d: &'a Data, only: Option<PerfKind>) -> Vec<PerfItem<'
     let kinds = perf_kinds(d);
     let only = only.map(|k| if kinds.contains(&k) { k } else { PerfKind::Cpu }); // a kind that is gone shows the CPU, as the painter does
     let mut v = vec![];
+    let (mut gpu_num, mut npu_num) = (0usize, 0usize);
 
     // для одинаковых названий подключений добавляем номер: «Wi-Fi», «Wi-Fi 2»
     let nic_titles: Vec<String> = {
@@ -53,6 +54,8 @@ pub fn perf_items_for<'a>(d: &'a Data, only: Option<PerfKind>) -> Vec<PerfItem<'
 
             PerfKind::Mem => {
                 let avail = total.saturating_sub(used);
+                // `used` is total minus available and Windows does not count modified pages as available, so they are in it already
+                let in_use = used.saturating_sub(d.sample.mem_modified);
                 let mh = &d.hw_mem;
                 let kind_txt = mh.kind();
                 let reserved = (mh.installed_mb() * 1_048_576).saturating_sub(total);
@@ -73,8 +76,8 @@ pub fn perf_items_for<'a>(d: &'a Data, only: Option<PerfKind>) -> Vec<PerfItem<'
                 }
                 let t = total.max(1) as f32;
                 let (mut seg, mut parts): (Vec<(f32, Rgb)>, Vec<String>) = (vec![], vec![]);
-                seg.push((used as f32 / t, col(1)));
-                if full { parts.push(tf!("Используется {}", "In use {}", it: "In uso {}", ar: "قيد الاستخدام {}", ja: "使用中 {}", pt: "Em uso {}", zh: "使用中 {}", es: "En uso {}", de: "In Verwendung {}", fr: "Utilisée {}", tr: "Kullanımda {}", tw: "使用中 {}", uk: "Використовується {}", gb(used))) }
+                seg.push((in_use as f32 / t, col(1)));
+                if full { parts.push(tf!("Используется {}", "In use {}", it: "In uso {}", ar: "قيد الاستخدام {}", ja: "使用中 {}", pt: "Em uso {}", zh: "使用中 {}", es: "En uso {}", de: "In Verwendung {}", fr: "Utilisée {}", tr: "Kullanımda {}", tw: "使用中 {}", uk: "Використовується {}", gb(in_use))) }
                 if full && d.sample.mem_modified > 0 {
                     seg.push((d.sample.mem_modified as f32 / t, col(1).lerp(Rgb(255, 255, 255), 0.25)));
                     parts.push(tf!("Изменено {}", "Modified {}", it: "Modificata {}", ar: "معدّل {}", ja: "変更済み {}", pt: "Modificada {}", zh: "已修改 {}", es: "Modificada {}", de: "Geändert {}", fr: "Modifiée {}", tr: "Değiştirildi {}", tw: "已修改 {}", uk: "Змінено {}", gb(d.sample.mem_modified)));
@@ -96,7 +99,7 @@ pub fn perf_items_for<'a>(d: &'a Data, only: Option<PerfKind>) -> Vec<PerfItem<'
                     big_title: t!("Память", "Memory", it: "Memoria", ar: "الذاكرة", ja: "メモリ", pt: "Memória", zh: "内存", es: "Memoria", de: "Arbeitsspeicher", fr: "Mémoire", tr: "Bellek", tw: "記憶體", uk: "Пам'ять").into(),
                     device: if kind_txt.is_empty() { gb(total) } else { format!("{} {}", gb(total), kind_txt) },
                     stats: if !full { vec![] } else { vec![
-                        (if compressed > 0 { t!("Используется (сжато)", "In use (compressed)", it: "In uso (compressa)", ar: "قيد الاستخدام (مضغوط)", ja: "使用中 (圧縮)", pt: "Em uso (comprimida)", zh: "使用中（已压缩）", es: "En uso (comprimida)", de: "In Verwendung (komprimiert)", fr: "Utilisée (compressée)", tr: "Kullanımda (sıkıştırılmış)", tw: "使用中（已壓縮）", uk: "Використовується (стиснуто)") } else { t!("Используется", "In use", it: "In uso", ar: "قيد الاستخدام", ja: "使用中", pt: "Em uso", zh: "使用中", es: "En uso", de: "In Verwendung", fr: "Utilisée", tr: "Kullanımda", tw: "使用中", uk: "Використовується") }.into(), if compressed > 0 { format!("{} ({})", gb(used), gb(compressed)) } else { gb(used) }),
+                        (if compressed > 0 { t!("Используется (сжато)", "In use (compressed)", it: "In uso (compressa)", ar: "قيد الاستخدام (مضغوط)", ja: "使用中 (圧縮)", pt: "Em uso (comprimida)", zh: "使用中（已压缩）", es: "En uso (comprimida)", de: "In Verwendung (komprimiert)", fr: "Utilisée (compressée)", tr: "Kullanımda (sıkıştırılmış)", tw: "使用中（已壓縮）", uk: "Використовується (стиснуто)") } else { t!("Используется", "In use", it: "In uso", ar: "قيد الاستخدام", ja: "使用中", pt: "Em uso", zh: "使用中", es: "En uso", de: "In Verwendung", fr: "Utilisée", tr: "Kullanımda", tw: "使用中", uk: "Використовується") }.into(), if compressed > 0 { format!("{} ({})", gb(in_use), gb(compressed)) } else { gb(in_use) }),
                         (t!("Доступно", "Available", it: "Disponibile", ar: "متوفر", ja: "利用可能", pt: "Disponível", zh: "可用", es: "Disponible", de: "Verfügbar", fr: "Disponible", tr: "Kullanılabilir", tw: "可用", uk: "Доступно").into(), gb(avail)),
                         (t!("Выделено", "Committed", it: "Vincolata", ar: "مُثبّت", ja: "コミット済み", pt: "Confirmada", zh: "已提交", es: "Confirmada", de: "Zugesichert", fr: "Validée", tr: "Taahhüt edilen", tw: "已認可", uk: "Виділено").into(), format!("{}/{}", dec(m.commit_total as f64 / 1_073_741_824.0, 1), gb(m.commit_limit))),
                         (t!("Кэшировано", "Cached", it: "In cache", ar: "مخزّن مؤقتًا", ja: "キャッシュ済み", pt: "Em cache", zh: "已缓存", es: "En caché", de: "Zwischengespeichert", fr: "En cache", tr: "Önbelleğe alınmış", tw: "已快取", uk: "Кешовано").into(), gb(cached)),
@@ -140,7 +143,10 @@ pub fn perf_items_for<'a>(d: &'a Data, only: Option<PerfKind>) -> Vec<PerfItem<'
                     indent: 0,
                 });
             }
-            PerfKind::Gpu(i) if d.gpus[i].adapter.npu => v.push(super::perf_npu::item(d, i, col(4), full)),
+            PerfKind::Gpu(i) if d.gpus[i].adapter.npu => {
+                v.push(super::perf_npu::item(d, i, npu_num, col(4), full));
+                npu_num += 1;
+            }
             PerfKind::Gpu(i) => {
                 let g = &d.gpus[i];
                 let a = &g.adapter;
@@ -148,7 +154,8 @@ pub fn perf_items_for<'a>(d: &'a Data, only: Option<PerfKind>) -> Vec<PerfItem<'
                 let shared_total = a.shared;
                 let temp = g.temp.map(|t| format!("{} °C", dec(t as f64, 0)));
                 let name = a.name.clone();
-                let title = format!("GPU {i}");
+                let title = format!("GPU {gpu_num}");
+                gpu_num += 1;
                 let vram_mb = (vram >> 20).max(1) as f32;
                 v.push(PerfItem {
                     kind,
