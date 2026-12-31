@@ -165,7 +165,6 @@ pub fn load_private_fonts() {
 pub fn ui_face() -> &'static str {
     match style() {
         s if s.mono() => "Consolas",
-        Style::Win98 => "Tahoma",
         Style::Mac => mac_face(),
         _ => sans_face(),
     }

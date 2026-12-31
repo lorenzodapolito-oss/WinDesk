@@ -265,24 +265,17 @@ WinRust 바탕 화면의 빈 공간을 마우스 오른쪽 버튼으로 클릭�
 <td width="33%" valign="top"><img src="docs/screenshots/styles/dock.webp" alt="Floating dock"><br><b>Floating dock</b><br><sub>화면 가운데의 알약 모양 작업 표시줄. 최대화된 창은 화면 전체를 사용하며 도크는 창 위에서 숨겨졌다가 화면 아래쪽 가장자리에서 다시 나타납니다.</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/tiling.webp" alt="Tiling"><br><b>Tiling</b><br><sub>위쪽의 얇은 작업 표시줄, 호박색 강조색, Normal과 같은 둥근 모서리. "Tile the windows"로 창을 나란히 배치합니다.</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/road.webp" alt="White road"><br><b>White road</b><br><sub>아이보리색과 금색. 작업 표시줄, 패널, rust-settings 뒤에 옅은 저폴리곤 삼각형과 금색 선이 표시됩니다.</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/ruby.webp" alt="Ruby"><br><b>Ruby</b><br><sub>짙은 가넷색과 밝은 루비 강조색. 작업 표시줄과 패널 뒤에 부드러운 수직 그라데이션과 은은한 광택이 표시됩니다.</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win98.webp" alt="Windows 98 (베타)"><br><b>Windows 98 (베타)</b><br><sub>고전적인 회색과 남색 강조색, 각진 모서리, Tahoma. 패널과 탐색기에 3D 입체 효과가 있습니다.</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win7.webp" alt="Windows 7"><br><b>Windows 7</b><br><sub>흰색 글자의 Aero풍 반투명 파란색</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win11-light.webp" alt="Windows 11 Light"><br><b>Windows 11 Light</b><br><sub>Windows 11의 밝은 회색과 파란색 강조</sub></td>
-</tr>
-<tr>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win11-dark.webp" alt="Windows 11 Dark"><br><b>Windows 11 Dark</b><br><sub>Windows 11의 어두운 회색과 하늘색 강조</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (베타; <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>GPU에서 렌더링되는 Liquid Glass 독 및 패널; 유리 효과는 끌 수 있습니다.</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/sakura.webp" alt="벚꽃"><br><b>벚꽃</b><br><sub>분홍에서 연보라로 이어지는 은은한 그라데이션</sub></td>
 </tr>
 <tr>
+<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (베타; <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>GPU에서 렌더링되는 Liquid Glass 독 및 패널; 유리 효과는 끌 수 있습니다.</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/lagoon.webp" alt="라군"><br><b>라군</b><br><sub>초록에서 파랑으로 이어지는 짙은 청록 그라데이션</sub></td>
 </tr>
 </table>
+
+라군과 같은 모양에 주 색상이 다른 테마 10가지(사파이어, 스카이, 인디고, 애미시스트, 오키드, 로즈, 크림슨, 선셋, 앰버, 슬레이트)도 있습니다. **WinRust 설정 → 개인 설정 → My themes**에서 직접 테마를 만들 수 있으며 파일 관리자에도 적용됩니다.
 
 <details>
 <summary><b>저장한 외관, 테마 파일, 미리 보기 투명도</b></summary>

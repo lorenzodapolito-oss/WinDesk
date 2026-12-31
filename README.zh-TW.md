@@ -265,24 +265,17 @@ Windows 搜尋是可選項：在精簡過的 Windows 上（例如已移除 Windo
 <td width="33%" valign="top"><img src="docs/screenshots/styles/dock.webp" alt="浮動 Dock"><br><b>浮動 Dock</b><br><sub>置中的膠囊形浮動 Dock；最大化視窗會填滿整個螢幕；浮動 Dock 會移到視窗上方，再回到螢幕下緣</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/tiling.webp" alt="平鋪"><br><b>平鋪</b><br><sub>頂部一條細欄，琥珀色點綴，圓角同「正常」；「平鋪視窗」把開啟的視窗並排放好</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/road.webp" alt="白色道路"><br><b>白色道路</b><br><sub>淺象牙色配金色：工作列、面板和 rust-settings 背後是淡淡的多邊形三角形，有些用金色勾邊</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/ruby.webp" alt="紅寶石"><br><b>紅寶石</b><br><sub>深石榴紅配明亮的紅寶石色點綴：平滑的上下漸變，帶一層柔和光澤，顯示在工作列和面板背後</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win98.webp" alt="Windows 98"><br><b>Windows 98</b> (BETA)<br><sub>經典灰色配藏青色點綴，直角，Tahoma。工作列和檔案總管帶 3D 斜面邊框</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win7.webp" alt="Windows 7"><br><b>Windows 7</b><br><sub>類 Aero 毛玻璃藍配白色文字</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win11-light.webp" alt="Windows 11 淺色"><br><b>Windows 11 淺色</b><br><sub>Windows 11 的淺灰配藍色強調色</sub></td>
-</tr>
-<tr>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win11-dark.webp" alt="Windows 11 深色"><br><b>Windows 11 深色</b><br><sub>Windows 11 的深灰配淺藍強調色</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BETA; <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>在 GPU 上渲染的 Liquid Glass Dock 與面板；玻璃效果可關閉</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/sakura.webp" alt="櫻花"><br><b>櫻花</b><br><sub>淡粉色，由粉紅到淡紫的柔和漸層</sub></td>
 </tr>
 <tr>
+<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BETA; <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>在 GPU 上渲染的 Liquid Glass Dock 與面板；玻璃效果可關閉</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/lagoon.webp" alt="潟湖"><br><b>潟湖</b><br><sub>深青色，由綠到藍的漸層</sub></td>
 </tr>
 </table>
+
+「潟湖」風格另有 10 種不同主色的版本：藍寶石、天空、靛藍、紫水晶、蘭花、玫瑰、緋紅、日落、琥珀與石板灰。在 **WinRust 設定 → 個人化 → 我的佈景主題** 中可以建立自己的佈景主題，檔案管理員同樣適用。
 
 <details>
 <summary><b>已儲存外觀、主題檔案與預覽透明度</b></summary>

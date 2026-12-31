@@ -34,7 +34,6 @@ pub fn ui_font() -> HFONT {
 fn face(s: Style) -> &'static str {
     match s {
         Style::Terminal => "Consolas",
-        Style::Win98 => "Tahoma",
         _ => "Segoe UI",
     }
 }

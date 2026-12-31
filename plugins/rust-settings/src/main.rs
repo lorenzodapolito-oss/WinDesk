@@ -48,6 +48,7 @@ mod overview;
 mod power;
 mod power_mode;
 mod sys;
+mod theme_editor;
 mod wall;
 mod wifi;
 mod wu;

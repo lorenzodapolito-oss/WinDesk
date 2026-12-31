@@ -227,7 +227,7 @@ unsafe fn paint_bar(dc: HDC, ink: &mut Ink, b: RECT, t: &Theme, p: &dyn Fn(i32) 
     let attn = read_opt("topbar-attention.txt");
     let icon_px = match read_opt("topbar-app-icon-px.txt") { 16..=32 => (read_opt("topbar-app-icon-px.txt") as i32 * 3 / 4).clamp(13, 22), _ => (st::icon_size() as i32 * 18 / 100).clamp(13, 20) };
     let alpha = (st::bar_opacity() as f32 / 100.0).clamp(0.2, 1.0);
-    let side_txt = match if st::tiling_top() { st::Side::Top } else { st::side() } {
+    let side_txt = match st::side() {
         st::Side::Top => t!("Сверху", "Top", it: "In alto", ar: "الأعلى", zh: "顶部", tw: "頂端", es: "Arriba", ja: "上", pt: "Em cima", uk: "Зверху", fr: "Haut", de: "Oben", tr: "Üst"),
         st::Side::Left => t!("Слева", "Left", it: "A sinistra", ar: "اليسار", zh: "左侧", tw: "左側", es: "Izquierda", ja: "左", pt: "Esquerda", uk: "Ліворуч", fr: "Gauche", de: "Links", tr: "Sol"),
         st::Side::Right => t!("Справа", "Right", it: "A destra", ar: "اليمين", zh: "右侧", tw: "右側", es: "Derecha", ja: "右", pt: "Direita", uk: "Праворуч", fr: "Droite", de: "Rechts", tr: "Sağ"),

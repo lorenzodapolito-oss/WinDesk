@@ -41,7 +41,7 @@ unsafe fn aero_layer(dc: HDC, cr: RECT) {
     }
     let p = pal();
     let h = cr.bottom;
-    // Sakura and Lagoon: the colour runs along the bar from the first glow to the second, with a bright edge to the windows
+    // The Lagoon family: the colour runs along the bar from the first glow to the second, with a bright edge to the windows
     if let Some([a, b, _]) = i18n::style::style().glows() {
         let step = sc(3).max(1);
         for x in (0..cr.right).step_by(step as usize) {

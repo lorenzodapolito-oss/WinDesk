@@ -3,12 +3,12 @@ use super::{Style, mix, pal, rgb, style};
 
 /// # Safety
 /// `dc` must be a valid device context for the whole call.
-pub unsafe fn backdrop(dc: windows_sys::Win32::Graphics::Gdi::HDC, r: windows_sys::Win32::Foundation::RECT, scale: f32) {
+pub unsafe fn backdrop(dc: windows_sys::Win32::Graphics::Gdi::HDC, r: windows_sys::Win32::Foundation::RECT, _scale: f32) {
     use windows_sys::Win32::Graphics::GdiPlus::*;
     let s = style();
     let ruby = s == Style::Ruby;
     let glows = s.glows();
-    if s != Style::Road && !ruby && glows.is_none() {
+    if !ruby && glows.is_none() {
         return;
     }
     let mut g: *mut GpGraphics = std::ptr::null_mut();
@@ -41,49 +41,10 @@ pub unsafe fn backdrop(dc: windows_sys::Win32::Graphics::Gdi::HDC, r: windows_sy
             GdipDeleteBrush(br as *mut GpBrush);
             GdipDeleteGraphics(g);
         }
-        return;
-    }
-    let (x0, y0, w, h) = (r.left as f32, r.top as f32, (r.right - r.left) as f32, (r.bottom - r.top) as f32);
-    let s = 58.0 * scale.max(0.5);
-    let (cols, rows) = ((w / s) as i32 + 2, (h / (s * 0.866)) as i32 + 2);
-    // a lattice of equilateral-ish triangles; each vertex nudged by a hash so the facets look cut by hand
-    let pt = |i: i32, j: i32| {
-        let (hx, hy) = (hash(i, j, 1) - 0.5, hash(i, j, 2) - 0.5);
-        let off = if j & 1 == 1 { s * 0.5 } else { 0.0 };
-        PointF { X: x0 + i as f32 * s - off + hx * s * 0.34, Y: y0 + j as f32 * s * 0.866 + hy * s * 0.3 - s * 0.4 }
-    };
-    let p = pal();
-    let (bg, gold) = (p.bg, p.accent);
-    unsafe {
-        GdipSetSmoothingMode(g, SmoothingModeAntiAlias);
-        let mut br: *mut GpSolidFill = std::ptr::null_mut();
-        GdipCreateSolidFill(0, &mut br);
-        let mut pen: *mut GpPen = std::ptr::null_mut();
-        GdipCreatePen1(0, 1.0, UnitPixel, &mut pen);
-        for j in 0..rows {
-            for i in 0..cols {
-                let (a, b, c, d) = if j & 1 == 0 { (pt(i, j), pt(i + 1, j), pt(i, j + 1), pt(i + 1, j + 1)) } else { (pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i + 2, j + 1)) };
-                for (k, tri) in [[a, b, c], [b, d, c]].iter().enumerate() {
-                    let v = hash(i, j, 3 + k as u32);
-                    // light from the top left: most facets near white, some a touch warmer or greyer
-                    let shade = if v < 0.5 { mix(bg, rgb(255, 255, 255), 0.25 + v) } else { mix(bg, rgb(226, 214, 190), (v - 0.5) * 0.45) };
-                    GdipSetSolidFillColor(br, argb(shade, 1.0));
-                    GdipFillPolygon(g, br as *mut GpBrush, tri.as_ptr(), 3, FillModeAlternate);
-                    // facet edges: a hairline of white; one triangle in nine traced in gold
-                    let (edge, wd) = if hash(i, j, 7 + k as u32) > 0.84 { (argb(gold, 0.6), 1.0 * scale) } else { (argb(rgb(255, 255, 255), 0.7), 0.6) };
-                    GdipSetPenColor(pen, edge);
-                    GdipSetPenWidth(pen, wd);
-                    GdipDrawPolygon(g, pen, tri.as_ptr(), 3);
-                }
-            }
-        }
-        GdipDeletePen(pen);
-        GdipDeleteBrush(br as *mut GpBrush);
-        GdipDeleteGraphics(g);
     }
 }
 
-/// The background of Sakura and Lagoon: the plain colour with three soft glows, top left, right and bottom. The glows
+/// The background of the Lagoon family: the plain colour with three soft glows, top left, right and bottom. The glows
 /// are soft enough to be made at an eighth of the size and stretched: at full size a resize repainted for too long.
 unsafe fn tinted(g: *mut windows_sys::Win32::Graphics::GdiPlus::GpGraphics, r: windows_sys::Win32::Foundation::RECT, glows: [u32; 3], argb: impl Fn(u32, f32) -> u32) {
     use windows_sys::Win32::Graphics::GdiPlus::*;
@@ -133,15 +94,6 @@ unsafe fn tinted(g: *mut windows_sys::Win32::Graphics::GdiPlus::GpGraphics, r: w
         GdipDisposeImageAttributes(wrap);
         GdipDisposeImage(bmp as *mut GpImage);
     }
-}
-
-/// 0..1 from a lattice point (stable between paints).
-pub(super) fn hash(i: i32, j: i32, salt: u32) -> f32 {
-    let mut x = (i as u32).wrapping_mul(0x9E37_79B1) ^ (j as u32).wrapping_mul(0x85EB_CA77) ^ salt.wrapping_mul(0xC2B2_AE3D);
-    x ^= x >> 15;
-    x = x.wrapping_mul(0x2C1B_3C6D);
-    x ^= x >> 12;
-    (x & 0xFFFF) as f32 / 65535.0
 }
 
 ///

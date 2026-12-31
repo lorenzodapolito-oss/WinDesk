@@ -177,6 +177,10 @@ pub(crate) enum Cmd {
     /// Removes one of the user's own videos after a second click on its trash button.
     RemoveVideo(String),
     ResetColors,
+    /// Opens the window that makes and edits themes.
+    ThemeEditor,
+    /// Switches to one of the saved themes, by name.
+    ApplyTheme(String),
     OpenPage(usize),
     BarAction(u8),
     UiFont,

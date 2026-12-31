@@ -67,9 +67,9 @@ pub(crate) fn reload_aurora() {
     AURORA_CACHE.store(u8::MAX, Relaxed);
 }
 
-/// Whether `style` supports the Aurora backdrop at all: White road, Ruby, Terminal and Windows 98 keep their own.
+/// Whether `style` supports the Aurora backdrop at all: Ruby and Terminal keep their own.
 pub(crate) fn aurora_style_for(style: Style) -> bool {
-    !matches!(style, Style::Road | Style::Ruby | Style::Terminal | Style::Win98)
+    !matches!(style, Style::Ruby | Style::Terminal)
 }
 
 /// Whether `style` renders the Aurora gradient given the user's `aurora_on` toggle.
@@ -285,7 +285,7 @@ mod tests {
     fn use_aurora_respects_style_and_toggle() {
         for s in style::ALL {
             assert!(!use_aurora(s, false), "aurora disabled must turn off {s:?}");
-            let expected_on = !matches!(s, Style::Road | Style::Ruby | Style::Terminal | Style::Win98);
+            let expected_on = !matches!(s, Style::Ruby | Style::Terminal);
             assert_eq!(use_aurora(s, true), expected_on, "aurora enabled for {s:?}");
         }
     }
@@ -338,7 +338,7 @@ mod tests {
         let (w, h) = (64, 48);
         let base = rgb(22, 22, 24);
         let want = colorref_to_rgb(base);
-        for style in [Style::Normal, Style::Sakura, Style::Lagoon, Style::Win11Light, Style::Mac] {
+        for style in [Style::Normal, Style::Amber, Style::Lagoon, Style::Win11Dark, Style::Mac] {
             let mut buf = vec![0xFFFF_FFFF; w * h];
             write_backdrop_pixels(&mut buf, w, h, base, 1.0, style, false);
             assert!(buf.iter().all(|&px| px == want), "solid mode must fill uniformly for {style:?}");

@@ -82,6 +82,15 @@ pub(crate) unsafe fn run_cmd(hwnd: HWND, label: &str, cmd: Cmd) {
             look::reset_colors();
             InvalidateRect(hwnd, null(), 0);
         }
+        Cmd::ThemeEditor => {
+            theme_editor::open(hwnd);
+            refresh_page(hwnd);
+            InvalidateRect(hwnd, null(), 0);
+        }
+        Cmd::ApplyTheme(name) => {
+            look::apply_theme(&name);
+            InvalidateRect(hwnd, null(), 0);
+        }
         Cmd::OpenPage(p) => {
             goto(hwnd, p);
             return;

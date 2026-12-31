@@ -280,24 +280,17 @@ Kaldırma işlemi değişikliklerden önce kaydedilen ayarları geri yükler. `p
 <td width="33%" valign="top"><img src="docs/screenshots/styles/dock.webp" alt="Floating dock"><br><b>Floating dock</b><br><sub>Ortada, uçları yuvarlatılmış bir çubuk. Pencereler büyütüldüğünde tüm ekranı kaplar. Çubuk kayarak gizlenir ve imleci alt kenara getirdiğinizde geri gelir.</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/tiling.webp" alt="Tiling"><br><b>Tiling</b><br><sub>Üstte ince çubuk, kehribar vurgular ve Normal stilindeki yuvarlatılmış köşeler. “Pencereleri döşe” açık pencereleri yan yana dizer.</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/road.webp" alt="White road"><br><b>White road</b><br><sub>Açık fildişi ve altın tonları. Çubuğun, panellerin ve rust-settings’in arka planında bazı kenarları altın çizgili, soluk üçgen desenleri bulunur.</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/ruby.webp" alt="Ruby"><br><b>Ruby</b><br><sub>Koyu lal ve parlak yakut tonları. Çubuk ve panellerin arkasında yukarıdan aşağıya hafif parlak, yumuşak bir renk geçişi vardır.</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win98.webp" alt="Windows 98"><br><b>Windows 98</b> (BETA)<br><sub>Klasik gri, lacivert vurgular, köşeli hatlar ve Tahoma yazı tipi. Çubuk ve Gezgin’de üç boyutlu kabartma kenarlar.</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win7.webp" alt="Windows 7"><br><b>Windows 7</b><br><sub>Aero benzeri cam efektli mavi ve beyaz yazı</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win11-light.webp" alt="Windows 11 Light"><br><b>Windows 11 Light</b><br><sub>Windows 11’in açık gri tonları ve mavi vurgular</sub></td>
-</tr>
-<tr>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win11-dark.webp" alt="Windows 11 Dark"><br><b>Windows 11 Dark</b><br><sub>Windows 11’in koyu gri tonları ve açık mavi vurgular</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BETA, <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>GPU ile çizilen Liquid Glass efektli çubuk ve paneller. Cam efekti kapatılabilir.</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/sakura.webp" alt="Sakura"><br><b>Sakura</b><br><sub>Pembeden lilaya yumuşak geçişli soluk pembe</sub></td>
 </tr>
 <tr>
+<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BETA, <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>GPU ile çizilen Liquid Glass efektli çubuk ve paneller. Cam efekti kapatılabilir.</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/lagoon.webp" alt="Lagün"><br><b>Lagün</b><br><sub>Yeşilden maviye geçişli koyu turkuaz</sub></td>
 </tr>
 </table>
+
+Lagün görünümünün ana rengi farklı 10 çeşidi daha vardır: **Safir, Gök, Çivit, Ametist, Orkide, Gül, Kızıl, Gün batımı, Kehribar ve Arduvaz**. **WinRust Ayarları → Kişiselleştirme → My themes** bölümünden kendi temanızı oluşturabilirsiniz; dosya yöneticisinde de geçerlidir.
 
 <details>
 <summary><b>Kayıtlı görünümler, tema dosyaları ve önizleme saydamlığı</b></summary>

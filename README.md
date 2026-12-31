@@ -269,24 +269,17 @@ L'ingranaggio all'estremità sinistra della barra apre **Impostazioni della barr
 <td width="33%" valign="top"><img src="docs/screenshots/styles/dock.webp" alt="Floating dock"><br><b>Floating dock</b><br><sub>Una barra a pillola al centro; le finestre ingrandite occupano tutto lo schermo, il dock scivola via sopra di esse e ritorna al bordo inferiore</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/tiling.webp" alt="Tiling"><br><b>Tiling</b><br><sub>Una barra sottile in alto, accento ambra, arrotondata come Normal; "Affianca le finestre" mette le finestre aperte una accanto all'altra</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/road.webp" alt="White road"><br><b>White road</b><br><sub>Avorio chiaro con oro: deboli triangoli low-poly, alcuni tracciati in oro, dietro la barra, i suoi pannelli e rust-settings</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/ruby.webp" alt="Ruby"><br><b>Ruby</b><br><sub>Granato profondo con un brillante accento rubino: un morbido gradiente dall'alto in basso con una lucentezza delicata, dietro la barra e i suoi pannelli</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win98.webp" alt="Windows 98"><br><b>Windows 98</b> (BETA)<br><sub>Grigio classico con accento blu scuro, angoli squadrati, Tahoma. Bordi 3D sulla barra e in Esplora file</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win7.webp" alt="Windows 7"><br><b>Windows 7</b><br><sub>Blu vetro in stile Aero con testo bianco</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win11-light.webp" alt="Windows 11 Light"><br><b>Windows 11 Light</b><br><sub>I grigi chiari di Windows 11 con accento blu</sub></td>
-</tr>
-<tr>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win11-dark.webp" alt="Windows 11 Dark"><br><b>Windows 11 Dark</b><br><sub>I grigi scuri di Windows 11 con accento azzurro</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BETA; di <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>Dock e pannelli in Liquid Glass renderizzati dalla GPU; il vetro può essere disattivato</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/sakura.webp" alt="Sakura"><br><b>Sakura</b><br><sub>Rosa pallido con un morbido gradiente dal rosa al lilla</sub></td>
 </tr>
 <tr>
+<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BETA; di <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>Dock e pannelli in Liquid Glass renderizzati dalla GPU; il vetro può essere disattivato</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/lagoon.webp" alt="Lagoon"><br><b>Lagoon</b><br><sub>Verde acqua profondo con un gradiente dal verde al blu</sub></td>
 </tr>
 </table>
+
+Con lo stesso aspetto di Lagoon ci sono anche **Zaffiro, Cielo, Indaco, Ametista, Orchidea, Rosa, Cremisi, Tramonto, Ambra e Ardesia**, ognuno con il suo colore principale. In **Impostazioni di WinRust → Personalizzazione → I miei temi → Crea o modifica un tema…** puoi creare i tuoi: scegli il colore principale (tema scuro o chiaro), ritocca i singoli colori e salva. Valgono anche per il file manager (anche dal suo menu **Tema**).
 
 <details>
 <summary><b>Look salvati, file dei temi e trasparenza dell'anteprima</b></summary>

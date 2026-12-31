@@ -263,24 +263,17 @@ L’engrenage à gauche de la barre ouvre **Bar settings** ; le style choisi dan
 <td width="33%" valign="top"><img src="docs/screenshots/styles/dock.webp" alt="Dock flottant"><br><b>Dock flottant</b><br><sub>Barre en forme de pilule au centre ; les fenêtres maximisées occupent tout l’écran, le dock s’efface au-dessus d’elles et revient au bord inférieur.</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/tiling.webp" alt="Mosaïque"><br><b>Mosaïque</b><br><sub>Barre fine en haut, accent ambre, angles arrondis comme Normal ; « Tile the windows » juxtapose les fenêtres ouvertes.</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/road.webp" alt="Route blanche"><br><b>Route blanche</b><br><sub>Ivoire clair et or : triangles low-poly discrets, certains tracés en or, derrière la barre, ses panneaux et rust-settings.</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/ruby.webp" alt="Rubis"><br><b>Rubis</b><br><sub>Grenat profond et accent rubis lumineux : dégradé vertical lisse avec léger brillant, derrière la barre et ses panneaux.</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win98.webp" alt="Windows 98"><br><b>Windows 98</b> (BÊTA)<br><sub>Gris classique, accent bleu marine, angles droits, Tahoma. Biseaux 3D sur la barre et dans l’explorateur.</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win7.webp" alt="Windows 7"><br><b>Windows 7</b><br><sub>Verre bleu façon Aero et texte blanc.</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win11-light.webp" alt="Windows 11 Light"><br><b>Windows 11 Light</b><br><sub>Les gris clairs de Windows 11 avec un accent bleu.</sub></td>
-</tr>
-<tr>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win11-dark.webp" alt="Windows 11 Dark"><br><b>Windows 11 Dark</b><br><sub>Les gris foncés de Windows 11 avec un accent bleu clair.</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BÊTA ; par <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>Dock et panneaux Liquid Glass rendus sur le GPU ; l’effet de verre peut être désactivé.</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/sakura.webp" alt="Sakura"><br><b>Sakura</b><br><sub>Rose pâle avec un léger dégradé du rose au lilas.</sub></td>
 </tr>
 <tr>
+<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BÊTA ; par <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>Dock et panneaux Liquid Glass rendus sur le GPU ; l’effet de verre peut être désactivé.</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/lagoon.webp" alt="Lagon"><br><b>Lagon</b><br><sub>Bleu canard profond avec un dégradé du vert au bleu.</sub></td>
 </tr>
 </table>
+
+Le style Lagon existe aussi en **Saphir, Ciel, Indigo, Améthyste, Orchidée, Rose, Cramoisi, Couchant, Ambre et Ardoise**, chacun avec sa couleur principale. Dans **Paramètres WinRust → Personnalisation → My themes**, vous pouvez créer vos propres thèmes, utilisables aussi dans le gestionnaire de fichiers.
 
 <details>
 <summary><b>Apparences enregistrées, fichiers de thème et transparence des aperçus</b></summary>

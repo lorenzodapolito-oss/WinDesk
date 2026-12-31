@@ -365,7 +365,7 @@ mod tests {
     fn theme_refresh_detects_style_and_system_theme_changes() {
         use winrust_common::style::Style;
         // Style changes trigger refresh even in manual Light (0) / Dark (1) modes when `dark` did not change.
-        for (from, to) in [(Style::Normal, Style::Win98), (Style::Win98, Style::Normal), (Style::Normal, Style::Terminal)] {
+        for (from, to) in [(Style::Normal, Style::Amber), (Style::Amber, Style::Normal), (Style::Normal, Style::Terminal)] {
             for mode in [0, 1, 2] {
                 for dark in [false, true] {
                     assert!(needs_theme_refresh(mode, dark, from, to, || unreachable!()));
@@ -379,10 +379,6 @@ mod tests {
             for manual in [0, 1] {
                 assert!(!needs_theme_refresh(manual, dark, Style::Normal, Style::Normal, || unreachable!()));
             }
-        }
-        // Win98 overrides light/dark (always dark = false), so unchanged Win98 must not spuriously refresh.
-        for mode in [0, 1, 2] {
-            assert!(!needs_theme_refresh(mode, false, Style::Win98, Style::Win98, || unreachable!()));
         }
     }
 

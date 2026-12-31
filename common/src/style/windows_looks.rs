@@ -108,7 +108,7 @@ pub(super) fn reload() -> bool {
 /// Update the effective look on a Windows appearance notification: whether this program looks different now. No settings are written.
 pub fn refresh_windows_look() -> bool {
     let shared = refresh_shared();
-    super::own::refresh().unwrap_or(shared)
+    shared && super::own::active().is_none()
 }
 
 fn refresh_shared() -> bool {
@@ -143,12 +143,12 @@ mod tests {
 
     #[test]
     fn builtins_need_no_saved_looks_and_can_pair_with_one() {
-        let day = WindowsLooks::builtin_key(Style::Win11Light);
+        let day = WindowsLooks::builtin_key(Style::Lagoon);
         let night = WindowsLooks::builtin_key(Style::Win11Dark);
         let names = WindowsLooks::parse(&format!("light={day}\ndark={night}\n"));
         let pair = find_pair(&names, &[]).unwrap();
-        assert!(pair[0].style == Style::Win11Light && pair[1].style == Style::Win11Dark);
-        let saved = Theme { name: "night".into(), style: Style::Road, colors: [42; 7], opacity: 74 };
+        assert!(pair[0].style == Style::Lagoon && pair[1].style == Style::Win11Dark);
+        let saved = Theme { name: "night".into(), style: Style::Ruby, colors: [42; 7], opacity: 74 };
         let mixed = WindowsLooks { dark: saved.name.clone(), ..names };
         let pair = find_pair(&mixed, &[saved]).unwrap();
         assert_eq!(pair[1].opacity, 74);
@@ -158,7 +158,7 @@ mod tests {
     #[test]
     fn switches_between_named_looks_and_requires_both_to_exist() {
         let themes = [
-            Theme { name: "Day = ivory".into(), style: Style::Road, colors: [1; 7], opacity: 100 },
+            Theme { name: "Day = ivory".into(), style: Style::Ruby, colors: [1; 7], opacity: 100 },
             Theme { name: "Night = ink".into(), style: Style::Dock, colors: [2; 7], opacity: 85 },
         ];
         let names = WindowsLooks::parse("light=Day = ivory\r\ndark=Night = ink\r\n");

@@ -264,24 +264,17 @@
 <td width="33%" valign="top"><img src="docs/screenshots/styles/dock.webp" alt="Плавучий док"><br><b>Плавучий док</b><br><sub>Панель-пігулка по центру; розгорнуті вікна займають увесь екран, док ховається під них і повертається біля нижнього краю</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/tiling.webp" alt="Тайлінг"><br><b>Тайлінг</b><br><sub>Тонка панель угорі, бурштиновий акцент; «Розкласти вікна плиткою» ставить відкриті вікна поруч</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/road.webp" alt="Біла дорога"><br><b>Біла дорога</b><br><sub>Світла слонова кістка із золотом: напівпрозорі low-poly трикутники із золотими гранями</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/ruby.webp" alt="Рубін"><br><b>Рубін</b><br><sub>Глибокий гранат із яскравим рубіновим акцентом і плавним глянцевим градієнтом</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win98.webp" alt="Windows 98"><br><b>Windows 98</b> (BETA)<br><sub>Класичний сірий із темно-синім акцентом, прямі кути, Tahoma</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win7.webp" alt="Windows 7"><br><b>Windows 7</b><br><sub>Скляний синій у стилі Aero з білим текстом</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win11-light.webp" alt="Windows 11 (світла)"><br><b>Windows 11 (світла)</b><br><sub>Світло-сірі тони Windows 11 із синім акцентом</sub></td>
-</tr>
-<tr>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win11-dark.webp" alt="Windows 11 (темна)"><br><b>Windows 11 (темна)</b><br><sub>Темно-сірі тони Windows 11 із блакитним акцентом</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BETA; від <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>Док і панелі Liquid Glass із рендерингом на GPU; ефект скла можна вимкнути</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/sakura.webp" alt="Сакура"><br><b>Сакура</b><br><sub>Блідо-рожевий із м'яким переходом від рожевого до бузкового</sub></td>
 </tr>
 <tr>
+<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BETA; від <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>Док і панелі Liquid Glass із рендерингом на GPU; ефект скла можна вимкнути</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/lagoon.webp" alt="Лагуна"><br><b>Лагуна</b><br><sub>Глибокий бірюзовий із переходом від зеленого до синього</sub></td>
 </tr>
 </table>
+
+У стилі «Лагуна» є також теми **Сапфір, Небо, Індиго, Аметист, Орхідея, Троянда, Багрянець, Захід, Бурштин і Сланець**, кожна зі своїм основним кольором. У **Параметрах WinRust → Персоналізація** (розділ «My themes») можна створити власну тему; вона діє і у файловому менеджері.
 
 ## Бенчмарк
 

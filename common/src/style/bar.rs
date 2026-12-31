@@ -1,5 +1,5 @@
 //! Taskbar placement, sizing, opacity, auto-hide, and Alt+Tab monitor preferences.
-use super::{CachedU8, Flag, Style, bar_style, windows_looks};
+use super::{CachedU8, Flag, bar_style, windows_looks};
 use std::io;
 
 pub const OPACITIES: [u8; 6] = [100, 85, 70, 55, 40, 0];
@@ -129,7 +129,7 @@ impl Side {
 
 static SIDE: CachedU8 = CachedU8::new("side.txt", 0);
 
-/// The code of a chosen edge. 0 = none chosen: the bottom, except in the tiling style (see `tiling_top`).
+/// The code of a chosen edge. 0 = none chosen: the bottom, .
 fn side_code(s: Side) -> u8 {
     match s {
         Side::Left => 1,
@@ -164,15 +164,6 @@ pub fn set_side(s: Side) {
 /// Back to no chosen edge. The file is emptied, not deleted: users may only write it.
 pub fn reset_side() {
     let _ = SIDE.set(0, "");
-}
-
-/// The tiling style's strip sits at the top until an edge is chosen; a chosen bottom counts too (#1745).
-pub fn tiling_top() -> bool {
-    tiling_top_of(bar_style(), SIDE.get(|s| saved_side(s.as_deref())))
-}
-
-fn tiling_top_of(style: Style, side: u8) -> bool {
-    style == Style::Tiling && side == 0
 }
 
 static OPACITY: CachedU8 = CachedU8::new("bar-opacity.txt", 100);
@@ -269,14 +260,9 @@ mod side_tests {
     use super::*;
 
     #[test]
-    fn tiling_is_at_the_top_until_an_edge_is_chosen() {
-        for unset in [None, Some(""), Some("unknown")] {
-            assert!(tiling_top_of(Style::Tiling, saved_side(unset)), "{unset:?}");
-            assert!(!tiling_top_of(Style::Normal, saved_side(unset)), "{unset:?}");
-        }
+    fn a_chosen_edge_is_read_back() {
         for side in SIDES {
             assert_eq!(saved_side(Some(side.name())), side_code(side));
-            assert!(!tiling_top_of(Style::Tiling, saved_side(Some(side.name()))), "{side:?}");
         }
         assert_eq!(saved_side(Some(" Bottom\r\n")), side_code(Side::Bottom));
     }

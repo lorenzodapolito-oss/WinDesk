@@ -8,8 +8,10 @@ use winrust_common::style::{self as st, ALL, AUTOHIDES, CORNERS, ICON_SIZES, OPA
 pub(super) const GALLERY_COLS: usize = 4;
 pub(super) const GALLERY_SLOTS: u8 = (ALL.len().div_ceil(GALLERY_COLS) * 2) as u8;
 pub(super) const SWATCHES: usize = 7;
-/// The looks offered for wintools: the bar's, or light / dark with Windows' apps.
-const TOOLS_STYLES: [st::OwnStyle; 2] = [st::OwnStyle::Bar, st::OwnStyle::Windows];
+/// The looks offered for wintools: the bar's, or one of the styles.
+fn tools_styles() -> impl Iterator<Item = st::OwnStyle> {
+    std::iter::once(st::OwnStyle::Bar).chain(ALL.into_iter().map(st::OwnStyle::Fixed))
+}
 
 fn write_denied_note() {
     note(t!("Этот параметр пока закрыт для записи: обновите и перезапустите панель задач WinRust.", "This setting cannot be written yet: update and restart the WinRust taskbar.", it: "Questa impostazione non può ancora essere scritta: aggiorna e riavvia la barra delle applicazioni WinRust.", ar: "لا يمكن كتابة هذا الإعداد بعد: حدّث شريط مهام WinRust وأعد تشغيله.", ja: "この設定はまだ書き込めません。WinRust タスクバーを更新して再起動してください。", pt: "Ainda não é possível gravar: atualize e reinicie a barra WinRust.", zh: "暂时无法写入：请更新并重启 WinRust 任务栏。", es: "Aún no se puede guardar: actualiza y reinicia la barra de WinRust.", de: "Noch nicht beschreibbar: WinRust-Taskleiste aktualisieren und neu starten.", fr: "Écriture impossible : mettez à jour et relancez la barre WinRust.", tr: "Henüz yazılamıyor: WinRust çubuğunu güncelleyip yeniden başlatın.", tw: "暫時無法寫入：請更新並重新啟動 WinRust 工作列。", ko: "아직 쓸 수 없습니다. WinRust 작업 표시줄을 업데이트하고 다시 시작하세요.", uk: "Цей параметр поки закритий для запису: оновіть і перезапустіть панель завдань WinRust.").to_string());
@@ -81,7 +83,7 @@ pub(super) fn choices(id: u8) -> (Vec<String>, Option<usize>) {
             t!("Сверху", "Top", it: "In alto", ar: "الأعلى", ja: "上", pt: "Em cima", zh: "顶部", es: "Arriba", de: "Oben", fr: "Haut", tr: "Üst", tw: "頂端", ko: "위", uk: "Зверху").into(),
             t!("Слева", "Left", it: "A sinistra", ar: "اليسار", ja: "左", pt: "Esquerda", zh: "左侧", es: "Izquierda", de: "Links", fr: "Gauche", tr: "Sol", tw: "左側", ko: "왼쪽", uk: "Ліворуч").into(),
             t!("Справа", "Right", it: "A destra", ar: "اليمين", ja: "右", pt: "Direita", zh: "右侧", es: "Derecha", de: "Rechts", fr: "Droite", tr: "Sağ", tw: "右側", ko: "오른쪽", uk: "Праворуч").into(),
-        ], SIDES.iter().position(|&s| s == if st::tiling_top() { st::Side::Top } else { st::side() })),
+        ], SIDES.iter().position(|&s| s == st::side())),
         1 => (vec![off(), t!("Под окном", "Under windows", it: "Sotto le finestre", ar: "أسفل النوافذ", ja: "重なる時", pt: "Sob janelas", zh: "被遮挡时", es: "Bajo ventanas", de: "Bei Fenstern", fr: "Sous fenêtre", tr: "Pencerede", tw: "被遮擋時", ko: "창에 가릴 때", uk: "Під вікном").into(), always()], AUTOHIDES.iter().position(|&h| h == st::autohide_mode())),
         2 => (vec![
             t!("Очень маленькая", "Very small", it: "Molto piccola", ar: "صغير جدًا", ja: "極小", pt: "Muito pequena", zh: "极小", es: "Muy pequeña", de: "Sehr klein", fr: "Très petit", tr: "Çok küçük", tw: "極小", ko: "아주 작게", uk: "Дуже мала").into(),
@@ -102,10 +104,10 @@ pub(super) fn choices(id: u8) -> (Vec<String>, Option<usize>) {
             t!("Скруглённые", "Rounded", it: "Arrotondati", ar: "مستديرة", ja: "丸い", pt: "Arredondados", zh: "圆角", es: "Redondeadas", de: "Abgerundet", fr: "Arrondis", tr: "Yuvarlak", tw: "圓角", ko: "둥글게", uk: "Заокруглені").into(),
             t!("Прямые", "Square", it: "Quadrati", ar: "مربعة", ja: "四角い", pt: "Retos", zh: "直角", es: "Rectas", de: "Eckig", fr: "Droits", tr: "Köşeli", tw: "直角", ko: "각지게", uk: "Прямі").into(),
         ], CORNERS.iter().position(|&c| c == st::corners())),
-        9 => (vec![
-            t!("Как у панели", "Same as the bar", it: "Come la barra", ar: "مثل الشريط", ja: "バーと同じ", pt: "Igual à barra", zh: "与任务栏相同", es: "Igual que la barra", de: "Wie die Leiste", fr: "Comme la barre", tr: "Çubukla aynı", tw: "與工作列相同", ko: "작업 표시줄과 동일", uk: "Як у панелі").into(),
-            t!("Как у приложений Windows (светлая или тёмная)", "Like Windows apps (light or dark)", it: "Come le app di Windows (chiaro o scuro)", ar: "مثل تطبيقات Windows (فاتحة أو داكنة)", ja: "Windows のアプリ モードに合わせる (ライト / ダーク)", pt: "Como os aplicativos do Windows (claro ou escuro)", zh: "跟随 Windows 应用模式（浅色或深色）", es: "Como las aplicaciones de Windows (claro u oscuro)", de: "Wie Windows-Apps (hell oder dunkel)", fr: "Comme les applications Windows (clair ou sombre)", tr: "Windows uygulamaları gibi (açık veya koyu)", tw: "跟隨 Windows 應用程式模式（淺色或深色）", ko: "Windows 앱 모드에 맞춤(밝게 또는 어둡게)", uk: "Як у програм Windows (світла або темна)").into(),
-        ], TOOLS_STYLES.iter().position(|&s| s == st::tools_style())),
+        9 => (tools_styles().map(|own| match own {
+            st::OwnStyle::Bar => t!("Как у панели", "Same as the bar", it: "Come la barra", ar: "مثل الشريط", ja: "バーと同じ", pt: "Igual à barra", zh: "与任务栏相同", es: "Igual que la barra", de: "Wie die Leiste", fr: "Comme la barre", tr: "Çubukla aynı", tw: "與工作列相同", ko: "작업 표시줄과 동일", uk: "Як у панелі").into(),
+            st::OwnStyle::Fixed(s) => s.title().into(),
+        }).collect(), tools_styles().position(|s| s == st::tools_style())),
         _ => (vec![t!("Вместе с программами", "With the apps", it: "Con le app", ar: "مع التطبيقات", ja: "アプリと一緒", pt: "Com os aplicativos", zh: "与应用在一起", es: "Con las apps", de: "Bei den Apps", fr: "Avec les applications", tr: "Uygulamalarla", tw: "與應用程式一起", ko: "앱과 함께", uk: "Разом із програмами").into(), t!("В самом углу", "In the corner", it: "Nell'angolo", ar: "في الزاوية", ja: "隅に配置", pt: "No canto", zh: "放在角落", es: "En la esquina", de: "In der Ecke", fr: "Dans le coin", tr: "Köşede", tw: "放在角落", ko: "모서리", uk: "У самому кутку").into()], Some(st::start_left() as usize)),
     }
 }
@@ -121,7 +123,7 @@ pub(super) fn choose(id: u8, i: usize) {
         6 => st::try_set_start_left(i == 1),
         7 => winrust_common::icons::try_set_variant(i as u8),
         8 => CORNERS.get(i).copied().map_or(Ok(()), st::try_set_corners),
-        9 => TOOLS_STYLES.get(i).copied().map_or(Ok(()), st::try_set_tools_style),
+        9 => tools_styles().nth(i).map_or(Ok(()), st::try_set_tools_style),
         _ => return,
     };
     if res.is_err() {
@@ -140,7 +142,7 @@ pub(super) fn column(x: i32, left: i32, right: i32, n: usize) -> Option<usize> {
 pub(super) fn pick_style(x: i32, left: i32, right: i32, slot: u8) {
     let card = column(x, left, right, GALLERY_COLS).map(|c| slot as usize / 2 * GALLERY_COLS + c);
     if let Some(&s) = card.and_then(|i| ALL.get(i)) {
-        if st::try_set_style(s).is_err() {
+        if st::select_style(s).is_err() {
             write_denied_note();
         }
     }
@@ -155,6 +157,27 @@ pub(super) unsafe fn pick_color(hwnd: HWND, x: i32, left: i32, right: i32) {
     }
     if sys::pick_color(hwnd, shown()[i]).is_some_and(|c| st::try_set_custom_color(i, Some(c)).is_err()) {
         write_denied_note();
+    }
+}
+
+/// The "My themes" rows: the editor, then a row per saved theme that switches to it.
+pub(super) fn theme_rows() -> Vec<Row> {
+    let mut rows = vec![
+        Row::Header(t!("Мои темы", "My themes", it: "I miei temi", tw: "我的佈景主題").into()),
+        Row::Item(t!("Создать или изменить тему…", "Create or edit a theme…", it: "Crea o modifica un tema…", tw: "建立或編輯佈景主題…").into(), String::new(), Cmd::ThemeEditor),
+    ];
+    rows.extend(st::themes().into_iter().map(|theme| {
+        let apply = t!("Применить", "Apply", it: "Applica", tw: "套用").to_string();
+        Row::Item(theme.name.clone(), apply, Cmd::ApplyTheme(theme.name))
+    }));
+    rows
+}
+
+pub(super) fn apply_theme(name: &str) {
+    if !["colors.txt", "style.txt"].iter().all(|f| st::is_writable(f)) {
+        write_denied_note();
+    } else if let Some(theme) = st::themes().into_iter().find(|t| t.name == name) {
+        theme.apply();
     }
 }
 
@@ -240,7 +263,7 @@ mod tests {
         assert_eq!(column(400, 0, 400, 4), None);
         assert!(GALLERY_SLOTS as usize / 2 * GALLERY_COLS >= ALL.len());
         const { assert!(PALS.len() == ALL.len()) };
-        assert_eq!(choices(9).0.len(), TOOLS_STYLES.len());
+        assert_eq!(choices(9).0.len(), ALL.len() + 1);
     }
 
     #[test]

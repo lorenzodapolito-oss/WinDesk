@@ -263,24 +263,17 @@ Windows 搜索是可选项：在精简过的 Windows 上（例如去掉 Windows 
 <td width="33%" valign="top"><img src="docs/screenshots/styles/dock.webp" alt="悬浮停靠"><br><b>悬浮停靠</b><br><sub>居中的胶囊形浮动栏；最大化的窗口占满整屏，浮动栏滑到它们上面再回到下边缘</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/tiling.webp" alt="平铺"><br><b>平铺</b><br><sub>顶部一条细栏，琥珀色点缀，圆角同「正常」；「平铺窗口」把打开的窗口并排放好</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/road.webp" alt="白色道路"><br><b>白色道路</b><br><sub>浅象牙色配金色：栏、面板和 rust-settings 背后是淡淡的多边形三角形，有些用金色勾边</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/ruby.webp" alt="红宝石"><br><b>红宝石</b><br><sub>深石榴红配明亮的红宝石色点缀：平滑的上下渐变，带一层柔和光泽，出现在栏和面板背后</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win98.webp" alt="Windows 98"><br><b>Windows 98</b> (BETA)<br><sub>经典灰色配藏青色点缀，直角，Tahoma。任务栏和资源管理器带 3D 斜面边框</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win7.webp" alt="Windows 7"><br><b>Windows 7</b><br><sub>类 Aero 毛玻璃蓝配白色文字</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win11-light.webp" alt="Windows 11 浅色"><br><b>Windows 11 浅色</b><br><sub>Windows 11 的浅灰配蓝色强调色</sub></td>
-</tr>
-<tr>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win11-dark.webp" alt="Windows 11 深色"><br><b>Windows 11 深色</b><br><sub>Windows 11 的深灰配浅蓝强调色</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BETA; <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>在 GPU 上渲染的 Liquid Glass 停靠栏与面板；玻璃效果可关闭</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/sakura.webp" alt="樱花"><br><b>樱花</b><br><sub>淡粉色，由粉到淡紫的柔和渐变</sub></td>
 </tr>
 <tr>
+<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BETA; <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>在 GPU 上渲染的 Liquid Glass 停靠栏与面板；玻璃效果可关闭</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/lagoon.webp" alt="泻湖"><br><b>泻湖</b><br><sub>深青色，由绿到蓝的渐变</sub></td>
 </tr>
 </table>
+
+“泻湖”风格另有 10 种不同主色的版本：蓝宝石、天空、靛蓝、紫水晶、兰花、玫瑰、绯红、日落、琥珀和石板灰。在 **WinRust 设置 → 个性化 → My themes** 中可以创建自己的主题，文件管理器同样适用。
 
 <details>
 <summary><b>已保存外观、主题文件与预览透明度</b></summary>
