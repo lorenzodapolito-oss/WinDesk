@@ -102,6 +102,16 @@ pub(super) fn b64url_decode(s: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
+/// Picks a built-in style. The colours of a theme of the user's own are dropped with it, else they would cover the
+/// style just picked; colours set by hand over a style stay.
+pub fn select_style(s: Style) -> std::io::Result<()> {
+    let colors = read_colors();
+    if colors.iter().all(|&c| c != u32::MAX) && themes().iter().any(|t| t.colors == colors) {
+        save_colors([u32::MAX; 7])?;
+    }
+    super::try_set_style(s)
+}
+
 /// The saved templates, oldest first.
 pub fn themes() -> Vec<Theme> {
     // (a byte order mark, left by an editor or a script, is not a part of the first name)

@@ -266,24 +266,17 @@ The gear at the left end of the bar opens **Bar settings**; a style picked on it
 <td width="33%" valign="top"><img src="docs/screenshots/styles/dock.webp" alt="Floating dock"><br><b>Floating dock</b><br><sub>A pill-shaped bar in the middle; maximized windows get the whole screen, the dock slides away over them and comes back at the bottom edge</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/tiling.webp" alt="Tiling"><br><b>Tiling</b><br><sub>A thin bar at the top, amber accent, rounded like Normal; "Tile the windows" puts the open windows side by side</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/road.webp" alt="White road"><br><b>White road</b><br><sub>Light ivory with gold: faint low-poly triangles, some traced in gold, behind the bar, its panels and rust-settings</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/ruby.webp" alt="Ruby"><br><b>Ruby</b><br><sub>Deep garnet with a bright ruby accent: a smooth top-to-bottom gradient with a soft gloss, behind the bar and its panels</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win98.webp" alt="Windows 98"><br><b>Windows 98</b> (BETA)<br><sub>Classic grey with a navy accent, square corners, Tahoma. 3D bevels on the bar and Explorer</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win7.webp" alt="Windows 7"><br><b>Windows 7</b><br><sub>Aero-like glass blue with white text</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win11-light.webp" alt="Windows 11 Light"><br><b>Windows 11 Light</b><br><sub>The light greys of Windows 11 with a blue accent</sub></td>
-</tr>
-<tr>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win11-dark.webp" alt="Windows 11 Dark"><br><b>Windows 11 Dark</b><br><sub>The dark greys of Windows 11 with a light blue accent</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BETA; by <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>Liquid Glass dock and panels rendered on the GPU; the glass can be turned off</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/sakura.webp" alt="Sakura"><br><b>Sakura</b><br><sub>Pale pink with a soft gradient from pink to lilac</sub></td>
 </tr>
 <tr>
+<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BETA; by <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>Liquid Glass dock and panels rendered on the GPU; the glass can be turned off</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/lagoon.webp" alt="Lagoon"><br><b>Lagoon</b><br><sub>Deep teal with a gradient from green to blue</sub></td>
 </tr>
 </table>
+
+The Lagoon look also comes as **Sapphire, Sky, Indigo, Amethyst, Orchid, Rose, Crimson, Sunset, Amber and Slate**, each with its own main color. In **WinRust Settings → Personalization → My themes → Create or edit a theme…** you can make your own: pick the main color (dark or light), touch up single colors and save. They work in the file manager too (also from its **Theme** menu).
 
 <details>
 <summary><b>Saved looks, theme files, and preview transparency</b></summary>

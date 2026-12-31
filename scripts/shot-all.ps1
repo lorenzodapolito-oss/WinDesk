@@ -1,8 +1,8 @@
 # A PNG of the ordinary windows in the light and dark styles, for QA to look through (docs/agents/qa.md).
 # Uses WINRUST_STYLE, so neither Windows nor the saved WinRust style changes.
 # Not wiztree: it asks for admin rights (UAC).
-#   shot-all.ps1 [-Styles win11-light,win11-dark,oxid]
-param([string[]]$Styles = @('win11-light', 'win11-dark'))
+#   shot-all.ps1 [-Styles win11-dark,amber,oxid]
+param([string[]]$Styles = @('win11-dark', 'lagoon'))
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $out = Join-Path (Split-Path $PSScriptRoot) 'target\shots'

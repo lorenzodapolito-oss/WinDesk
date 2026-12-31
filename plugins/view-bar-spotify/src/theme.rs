@@ -11,16 +11,23 @@ pub struct Theme { pub bg: Rgb, pub line: Rgb, pub hover: Rgb, pub accent: Rgb, 
 const NAMES: [&str; 6] = ["bg", "line", "hover", "accent", "text", "dim"];
 
 // paleta de cada estilo do WinRust: bg, line, hover, accent, text, dim
-const PALETTES: [(&str, [u32; 6]); 13] = [
+const PALETTES: [(&str, [u32; 6]); 20] = [
     ("normal", [0x161618, 0x2E2E32, 0x242428, 0x0A84FF, 0xF5F5F7, 0x8E8E93]),
     ("terminal", [0x080B09, 0x1E3023, 0x101C14, 0x4ADE80, 0xCCE8D4, 0x62846C]),
     ("dock", [0x111219, 0x282A38, 0x1D1F2A, 0x7C86FF, 0xF0F1F6, 0x8A8EA0]),
-    ("tiling", [0x101114, 0x26282E, 0x1B1D22, 0xF5B652, 0xE0E2E7, 0x787D8A]),
-    ("road", [0xF7F5F0, 0xE2DCCF, 0xEEE9DE, 0xB08634, 0x1C1A16, 0x7C7568]),
+    ("lagoon", [0x061E22, 0x184A50, 0x0C3036, 0x2DD4BF, 0xE2FAF7, 0x80B0B2]),
+    ("sapphire", [0x0F1826, 0x1F375C, 0x16263E, 0x4F94FF, 0xF3F8FF, 0x8699B9]),
+    ("sky", [0x0D1D26, 0x18475C, 0x122F3E, 0x38C4FF, 0xF1FBFF, 0x81A4B9]),
+    ("indigo", [0x151626, 0x31315C, 0x21223E, 0x8680FF, 0xF7F6FF, 0x9295B9]),
+    ("amethyst", [0x191526, 0x402D5C, 0x2A203E, 0xB576FF, 0xFAF5FF, 0x9D93B9]),
+    ("orchid", [0x1E1323, 0x512752, 0x341C38, 0xE864DE, 0xFDF4FD, 0xA88FB2]),
+    ("rose", [0x21141D, 0x592B3F, 0x391E2C, 0xFF70A6, 0xFFF5F9, 0xAD92A5]),
+    ("crimson", [0x211217, 0x59252A, 0x391A1F, 0xFF5C64, 0xFFF4F4, 0xAD8D97]),
+    ("sunset", [0x211713, 0x59341E, 0x392418, 0xFF8A3D, 0xFFF7F1, 0xAD978E]),
+    ("amber", [0x201C12, 0x55451C, 0x372E16, 0xF5BE38, 0xFEFAF1, 0xABA38D]),
+    ("slate", [0x171A20, 0x393F49, 0x262A32, 0x9EACC4, 0xF8F9FB, 0x989FAC]),
     ("ruby", [0x1A070D, 0x481624, 0x2E0D18, 0xE83454, 0xFCEEF1, 0xB27E8B]),
-    ("win98", [0xC0C0C0, 0x808080, 0xD4D0C8, 0x000080, 0x000000, 0x404040]),
     ("win7", [0x263E5C, 0x5C7A9E, 0x3A5A80, 0x70C8FF, 0xFFFFFF, 0xB8C9DE]),
-    ("win7-dark", [0x12141A, 0x2E333F, 0x21252F, 0x589CFF, 0xF3F5F9, 0x969EAE]),
     ("win11-light", [0xF3F3F3, 0xE5E5E5, 0xEAEAEA, 0x0067C0, 0x1A1A1A, 0x616161]),
     ("win11-dark", [0x202020, 0x3B3B3B, 0x2A2A2A, 0x60CDFF, 0xFFFFFF, 0x9D9D9D]),
     ("oxid", [0x1E1E20, 0x3E3E42, 0x323236, 0x0A84FF, 0xF2F2F7, 0x98989E]),
@@ -76,7 +83,7 @@ pub fn load() -> Theme {
     let mut style = style.trim().to_lowercase();
     if style == "macos" { style = "oxid".into() }
     if palette(&style).is_none() { style = "normal".into() }
-    let square = style == "win98" || match read("corners.txt").as_str() { "round" => false, "square" => true, _ => style == "terminal" };
+    let square = match read("corners.txt").as_str() { "round" => false, "square" => true, _ => style == "terminal" };
     let p = palette(if style == "oxid" && oxid_light() { "oxid-light" } else { &style }).unwrap();
     let mut own = [None; 6];
     for (k, v) in colors.split(['\n', ';']).filter_map(|s| s.split_once('=')) {
@@ -86,8 +93,8 @@ pub fn load() -> Theme {
     let derive = own[0].is_some() || own[4].is_some(); // mesma regra da barra
     let pick = |i: usize, t| own[i].unwrap_or(if derive { mix(bg, text, t) } else { p[i] });
     let custom = read("ui-font.txt");
-    let mut fonts: Vec<String> = match style.as_str() { "terminal" => vec!["Consolas".into()], "win98" => vec!["Tahoma".into()], _ => custom.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect() };
-    if style != "terminal" && style != "win98" { fonts.push("Segoe UI Variable Text".into()) }
+    let mut fonts: Vec<String> = match style.as_str() { "terminal" => vec!["Consolas".into()], _ => custom.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect() };
+    if style != "terminal" { fonts.push("Segoe UI Variable Text".into()) }
     fonts.push("Segoe UI".into());
     Theme { bg, line: pick(1, 0.12), hover: pick(2, 0.07), accent: own[3].unwrap_or(p[3]), text, dim: pick(5, 0.55), square, fonts }
 }

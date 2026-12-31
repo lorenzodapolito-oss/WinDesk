@@ -21,7 +21,7 @@ pub(crate) unsafe fn paint_position(dc: HDC, ink: &mut Ink, r: RECT, t: &Theme, 
     let p = |v: i32| v * dpi / 96;
     let rd = |v: i32| if t.square { 0 } else { p(v) };
     let cur = [st::Side::Bottom, st::Side::Top, st::Side::Left, st::Side::Right]
-        .iter().position(|&s| s == if st::tiling_top() { st::Side::Top } else { st::side() }).unwrap_or(0);
+        .iter().position(|&s| s == st::side()).unwrap_or(0);
     let names = [
         t!("Снизу", "Bottom", it: "In basso", ar: "الأسفل", ja: "下", pt: "Embaixo", zh: "底部", es: "Abajo", de: "Unten", fr: "Bas", tr: "Alt", tw: "底部", ko: "아래", uk: "Знизу"),
         t!("Сверху", "Top", it: "In alto", ar: "الأعلى", ja: "上", pt: "Em cima", zh: "顶部", es: "Arriba", de: "Oben", fr: "Haut", tr: "Üst", tw: "頂端", ko: "위", uk: "Зверху"),

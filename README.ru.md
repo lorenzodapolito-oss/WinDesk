@@ -263,24 +263,17 @@
 <td width="33%" valign="top"><img src="docs/screenshots/styles/dock.webp" alt="Плавающий док"><br><b>Плавающий док</b><br><sub>Панель-пилюля по центру; развёрнутые окна занимают весь экран, док уезжает из-под них и возвращается у нижнего края</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/tiling.webp" alt="Тайлинг"><br><b>Тайлинг</b><br><sub>Тонкая панель сверху, янтарный акцент, скругления как в Обычном; «Разложить окна плиткой» ставит открытые окна рядом</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/road.webp" alt="Белая дорога"><br><b>Белая дорога</b><br><sub>Цвет слоновой кости с золотом: еле заметные треугольники, часть с золотой обводкой, за панелью, её окошками и rust-settings</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/ruby.webp" alt="Рубин"><br><b>Рубин</b><br><sub>Глубокий гранатовый цвет с ярким рубиновым акцентом: плавный градиент сверху вниз с мягким глянцем, за панелью и её окошками</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win98.webp" alt="Windows 98"><br><b>Windows 98</b> (BETA)<br><sub>Классический серый с тёмно-синим акцентом, прямые углы, Tahoma. Объёмные рамки на панели и в проводнике</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win7.webp" alt="Windows 7"><br><b>Windows 7</b><br><sub>Стеклянный синий в духе Aero, белый текст</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win11-light.webp" alt="Windows 11 (светлая)"><br><b>Windows 11 (светлая)</b><br><sub>Светло-серые тона Windows 11 с синим акцентом</sub></td>
-</tr>
-<tr>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win11-dark.webp" alt="Windows 11 (тёмная)"><br><b>Windows 11 (тёмная)</b><br><sub>Тёмно-серые тона Windows 11 с голубым акцентом</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BETA; автор <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>Док и панели Liquid Glass на GPU; стекло можно отключить</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/sakura.webp" alt="Сакура"><br><b>Сакура</b><br><sub>Бледно-розовый с мягким переходом от розового к сиреневому</sub></td>
 </tr>
 <tr>
+<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BETA; автор <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>Док и панели Liquid Glass на GPU; стекло можно отключить</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/lagoon.webp" alt="Лагуна"><br><b>Лагуна</b><br><sub>Глубокий бирюзовый с переходом от зелёного к синему</sub></td>
 </tr>
 </table>
+
+В стиле «Лагуна» есть также темы **Сапфир, Небо, Индиго, Аметист, Орхидея, Роза, Багрянец, Закат, Янтарь и Сланец**, каждая со своим основным цветом. В **Параметрах WinRust → Персонализация → Мои темы** можно создать свою тему; она действует и в файловом менеджере.
 
 <details>
 <summary><b>Сохранённые образы, файлы тем и прозрачность превью</b></summary>

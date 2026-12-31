@@ -265,24 +265,17 @@ WinRust のデスクトップの空白部分を右クリックして **アイコ
 <td width="33%" valign="top"><img src="docs/screenshots/styles/dock.webp" alt="フローティング ドック"><br><b>フローティング ドック</b><br><sub>中央の丸いバー。最大化したウィンドウは画面全体を使い、ドックはその上から退避して、下端に触れると戻ります</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/tiling.webp" alt="タイリング"><br><b>タイリング</b><br><sub>上部の細いバー、琥珀色のアクセント、角はノーマルと同じく丸め。「ウィンドウを並べて表示」で開いているウィンドウを並べます</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/road.webp" alt="白い道"><br><b>白い道</b><br><sub>象牙色に金: バー、そのパネル、rust-settings の背後に、淡いローポリの三角形 (一部は金色の線)</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/ruby.webp" alt="ルビー"><br><b>ルビー</b><br><sub>深いガーネットに明るいルビーのアクセント: バーとそのパネルの背後に、上から下へのなめらかなグラデーションとやわらかな光沢</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win98.webp" alt="Windows 98"><br><b>Windows 98</b> (BETA)<br><sub>クラシックなグレーに濃紺のアクセント、角は直角、Tahoma。バーとエクスプローラーは立体的な枠</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win7.webp" alt="Windows 7"><br><b>Windows 7</b><br><sub>Aero 風のガラスのような青、白い文字</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win11-light.webp" alt="Windows 11 ライト"><br><b>Windows 11 ライト</b><br><sub>Windows 11 の明るいグレーに青のアクセント</sub></td>
-</tr>
-<tr>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win11-dark.webp" alt="Windows 11 ダーク"><br><b>Windows 11 ダーク</b><br><sub>Windows 11 の暗いグレーに水色のアクセント</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BETA; <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>GPU で描画する Liquid Glass ドックとパネル。ガラス効果はオフにできます</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/sakura.webp" alt="さくら"><br><b>さくら</b><br><sub>ピンクから薄紫へ移る淡いグラデーション</sub></td>
 </tr>
 <tr>
+<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BETA; <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>GPU で描画する Liquid Glass ドックとパネル。ガラス効果はオフにできます</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/lagoon.webp" alt="ラグーン"><br><b>ラグーン</b><br><sub>緑から青へ移る深い青緑のグラデーション</sub></td>
 </tr>
 </table>
+
+ラグーンと同じ見た目で、メインカラーの異なる10種類（サファイア、スカイ、インディゴ、アメジスト、オーキッド、ローズ、クリムゾン、サンセット、アンバー、スレート）もあります。**WinRust 設定 → 個人用設定 → My themes** で独自のテーマを作成でき、ファイル マネージャーでも使えます。
 
 <details>
 <summary><b>保存した外観、テーマ ファイル、プレビューの透過</b></summary>

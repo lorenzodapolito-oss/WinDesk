@@ -145,7 +145,7 @@ pub(super) fn work_strips() -> (i32, i32) {
     use winrust_common::style::{self, Side, Style};
     let mut b: RECT = unsafe { std::mem::zeroed() };
     if unsafe { GetWindowRect(bar, &mut b) } == 0 { return fallback; }
-    let (side, theme) = (if style::tiling_top() { Side::Top } else { style::side() }, style::bar_style());
+    let (side, theme) = (style::side(), style::bar_style());
     let floats = theme == Style::Mac && (style::glass_cfg().fill || !style::dock_apps().is_empty());
     let autohide = style::autohide() || floats;
     let bar_s = bar_strips(side, theme, autohide, b, sh);

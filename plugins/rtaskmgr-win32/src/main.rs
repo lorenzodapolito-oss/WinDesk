@@ -217,7 +217,7 @@ fn main() {
     let ui = Ui {
         page,
         nav_open: false,
-        th: ui::current_theme(true),
+        th: ui::theme(true),
         last_style: winrust_common::style::style(),
         rows: vec![],
         sel: None,

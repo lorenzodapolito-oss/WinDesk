@@ -14,7 +14,7 @@ mod floating_bar_tests {
         assert!(!super::floats(Style::Normal, Side::Bottom, false, true, false));
         assert!(!super::floats(Style::Normal, Side::Bottom, true, false, false));
         assert!(super::floats(Style::Normal, Side::Bottom, true, true, false));
-        assert!(super::floats(Style::Tiling, Side::Bottom, true, true, false));
+        assert!(super::floats(Style::Amber, Side::Bottom, true, true, false));
         assert!(!super::floats(Style::Normal, Side::Top, true, true, false));
         assert!(!super::floats(Style::Normal, Side::Left, true, true, false));
         assert!(!super::floats(Style::Normal, Side::Right, true, true, false));
@@ -24,7 +24,7 @@ mod floating_bar_tests {
     fn the_floating_dock_option_floats_over_full_screen_windows() {
         // the separate option floats the bar without auto-hide: windows keep the whole screen, the bar lies over them
         assert!(super::floats(Style::Normal, Side::Bottom, false, false, true));
-        assert!(super::floats(Style::Tiling, Side::Bottom, true, false, true));
+        assert!(super::floats(Style::Amber, Side::Bottom, true, false, true));
         // sides other than the bottom edge never float, with or without the option
         assert!(!super::floats(Style::Normal, Side::Top, false, false, true));
         assert!(!super::floats(Style::Normal, Side::Left, false, false, true));

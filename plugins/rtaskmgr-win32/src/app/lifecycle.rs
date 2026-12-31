@@ -98,7 +98,7 @@ impl App {
             }
         };
         let last_style = winrust_common::style::style();
-        let th = crate::ui::current_theme(dark);
+        let th = crate::ui::theme(dark);
         {
             let mut ui = self.ui.borrow_mut();
             ui.th = th;
@@ -285,9 +285,6 @@ pub(super) fn needs_theme_refresh(
 ) -> bool {
     if last_style != current_style {
         return true;
-    }
-    if current_style == winrust_common::style::Style::Win98 {
-        return false;
     }
     follows_changed_theme(mode, dark, system_dark)
 }

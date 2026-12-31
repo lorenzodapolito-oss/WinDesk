@@ -263,24 +263,17 @@ A engrenagem na ponta esquerda da barra abre as **Configurações da barra**; um
 <td width="33%" valign="top"><img src="docs/screenshots/styles/dock.webp" alt="Dock flutuante"><br><b>Dock flutuante</b><br><sub>Uma barra em forma de pílula no meio; janelas maximizadas ganham a tela toda, o dock se afasta por cima delas e volta na borda inferior</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/tiling.webp" alt="Tiling"><br><b>Tiling</b><br><sub>Uma barra fina no topo, destaque âmbar, arredondada como a Normal; "Lado a lado" coloca as janelas abertas lado a lado</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/road.webp" alt="Estrada branca"><br><b>Estrada branca</b><br><sub>Marfim claro com dourado: triângulos low-poly suaves, alguns contornados em dourado, atrás da barra, de seus painéis e do rust-settings</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/ruby.webp" alt="Rubi"><br><b>Rubi</b><br><sub>Granada profunda com destaque rubi brilhante: um degradê suave de cima para baixo com um leve brilho, atrás da barra e de seus painéis</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win98.webp" alt="Windows 98"><br><b>Windows 98</b> (BETA)<br><sub>Cinza clássico com destaque azul-marinho, cantos retos, Tahoma. Bordas 3D na barra e no Explorer</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win7.webp" alt="Windows 7"><br><b>Windows 7</b><br><sub>Azul vítreo no estilo Aero, texto branco</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/win11-light.webp" alt="Windows 11 claro"><br><b>Windows 11 claro</b><br><sub>Os cinzas claros do Windows 11 com destaque azul</sub></td>
-</tr>
-<tr>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/win11-dark.webp" alt="Windows 11 escuro"><br><b>Windows 11 escuro</b><br><sub>Os cinzas escuros do Windows 11 com destaque azul-claro</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BETA; por <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>Dock e painéis Liquid Glass renderizados na GPU; o efeito de vidro pode ser desligado</sub></td>
-<td width="33%" valign="top"><img src="docs/screenshots/styles/sakura.webp" alt="Sakura"><br><b>Sakura</b><br><sub>Rosa pálido com um degradê suave do rosa ao lilás</sub></td>
 </tr>
 <tr>
+<td width="33%" valign="top"><img src="docs/screenshots/styles/oxid.webp" alt="Oxid"><br><b>Oxid</b> (BETA; por <a href="https://github.com/bloodyhill">@bloodyhill</a>)<br><sub>Dock e painéis Liquid Glass renderizados na GPU; o efeito de vidro pode ser desligado</sub></td>
 <td width="33%" valign="top"><img src="docs/screenshots/styles/lagoon.webp" alt="Lagoa"><br><b>Lagoa</b><br><sub>Verde-azulado profundo com um degradê do verde ao azul</sub></td>
 </tr>
 </table>
+
+O visual Lagoa também existe em **Safira, Céu, Índigo, Ametista, Orquídea, Rosa, Carmesim, Pôr do sol, Âmbar e Ardósia**, cada um com sua cor principal. Em **Configurações do WinRust → Personalização → My themes** você cria os seus, que também valem no gerenciador de arquivos.
 
 <details>
 <summary><b>Visuais salvos, arquivos de tema e transparência das prévias</b></summary>

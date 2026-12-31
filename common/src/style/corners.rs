@@ -36,10 +36,9 @@ pub(super) fn invalidate_corners() {
     CORNER.invalidate();
 }
 
-/// Whether `s` has square corners with the choice `c`. Windows 98 keeps its own: its bevels are drawn square.
+/// Whether `s` has square corners with the choice `c`.
 pub(super) fn square_with(s: Style, c: Corners) -> bool {
     match c {
-        _ if s == Style::Win98 => true,
         Corners::Style => s == Style::Terminal,
         Corners::Round => false,
         Corners::Square => true,
@@ -52,10 +51,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_choice_goes_over_the_style_except_in_windows_98() {
+    fn the_choice_goes_over_the_style() {
         for s in ALL {
-            assert_eq!(square_with(s, Corners::Style), matches!(s, Style::Terminal | Style::Win98), "{s:?}");
-            assert_eq!(square_with(s, Corners::Round), s == Style::Win98, "{s:?}");
+            assert_eq!(square_with(s, Corners::Style), s == Style::Terminal, "{s:?}");
+            assert!(!square_with(s, Corners::Round), "{s:?}");
             assert!(square_with(s, Corners::Square), "{s:?}");
         }
     }

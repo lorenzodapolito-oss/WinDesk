@@ -1,5 +1,5 @@
 //! Built-in style palettes, custom colour overrides, and colour mixing helpers.
-use super::{ALL, Cached, Style, broadcast, data_file, mac_light, own, read_file, style, try_set_bar_opacity, windows_looks, write_file};
+use super::{ALL, Cached, Style, broadcast, data_file, is_light_colour, mac_light, own, read_file, style, try_set_bar_opacity, windows_looks, write_file};
 use std::io;
 
 /// Colours of one style, as COLORREF (0x00BBGGRR) like GDI wants them.
@@ -19,35 +19,43 @@ pub const fn rgb(r: u8, g: u8, b: u8) -> u32 {
 }
 
 /// In the order of `ALL`. Neutral, low-contrast surfaces and one restrained accent (the look of macOS / modern fintech apps).
-pub const PALS: [Pal; 14] = [
+pub const PALS: [Pal; 18] = [
     // normal: graphite with the Apple system blue
     Pal { bg: rgb(22, 22, 24), line: rgb(46, 46, 50), hover: rgb(36, 36, 40), active: rgb(44, 44, 49), accent: rgb(10, 132, 255), text: rgb(245, 245, 247), dim: rgb(142, 142, 147) },
     // terminal: green on black
     Pal { bg: rgb(8, 11, 9), line: rgb(30, 48, 35), hover: rgb(16, 28, 20), active: rgb(22, 38, 27), accent: rgb(74, 222, 128), text: rgb(204, 232, 212), dim: rgb(98, 132, 108) },
     // dock: midnight ink with indigo
     Pal { bg: rgb(17, 18, 25), line: rgb(40, 42, 56), hover: rgb(29, 31, 42), active: rgb(37, 40, 54), accent: rgb(124, 134, 255), text: rgb(240, 241, 246), dim: rgb(138, 142, 160) },
-    // tiling: dark with amber
-    Pal { bg: rgb(16, 17, 20), line: rgb(38, 40, 46), hover: rgb(27, 29, 34), active: rgb(35, 37, 43), accent: rgb(245, 182, 82), text: rgb(224, 226, 231), dim: rgb(120, 125, 138) },
-    // white road: warm ivory with gold
-    Pal { bg: rgb(247, 245, 240), line: rgb(226, 220, 207), hover: rgb(238, 233, 222), active: rgb(232, 225, 210), accent: rgb(176, 134, 52), text: rgb(28, 26, 22), dim: rgb(124, 117, 104) },
     // ruby: deep garnet surfaces, a bright ruby accent, warm rose-white text
     Pal { bg: rgb(26, 7, 13), line: rgb(72, 22, 36), hover: rgb(46, 13, 24), active: rgb(60, 17, 31), accent: rgb(232, 52, 84), text: rgb(252, 238, 241), dim: rgb(178, 126, 139) },
-    // win98: button-face grey, navy title colour
-    Pal { bg: rgb(192, 192, 192), line: rgb(128, 128, 128), hover: rgb(212, 208, 200), active: rgb(160, 160, 160), accent: rgb(0, 0, 128), text: rgb(0, 0, 0), dim: rgb(64, 64, 64) },
     // win7: Aero glass blue
     Pal { bg: rgb(38, 62, 92), line: rgb(92, 122, 158), hover: rgb(58, 90, 128), active: rgb(78, 115, 158), accent: rgb(112, 200, 255), text: rgb(255, 255, 255), dim: rgb(184, 201, 222) },
-    // win7-dark: sleek charcoal surfaces with a cool blue accent (the dark look #1422 was merged with)
-    Pal { bg: rgb(18, 20, 26), line: rgb(46, 51, 63), hover: rgb(33, 37, 47), active: rgb(45, 51, 65), accent: rgb(88, 156, 255), text: rgb(243, 245, 249), dim: rgb(150, 158, 174) },
-    // Windows 11 light: neutral surfaces, subtle borders, and the system blue accent
-    Pal { bg: rgb(243, 243, 243), line: rgb(229, 229, 229), hover: rgb(234, 234, 234), active: rgb(214, 214, 214), accent: rgb(0, 103, 192), text: rgb(26, 26, 26), dim: rgb(97, 97, 97) },
     // Windows 11 dark: charcoal surfaces and the brighter dark-mode system accent
     Pal { bg: rgb(32, 32, 32), line: rgb(59, 59, 59), hover: rgb(42, 42, 42), active: rgb(51, 51, 51), accent: rgb(96, 205, 255), text: rgb(255, 255, 255), dim: rgb(157, 157, 157) },
     // macos: dark vibrancy. Window graphite, separator grey, the system blue, label white and secondary label grey
     Pal { bg: rgb(30, 30, 32), line: rgb(62, 62, 66), hover: rgb(50, 50, 54), active: rgb(64, 64, 68), accent: rgb(10, 132, 255), text: rgb(242, 242, 247), dim: rgb(152, 152, 158) },
-    // sakura: blush paper, raspberry accent, plum-brown text
-    Pal { bg: rgb(253, 240, 245), line: rgb(243, 205, 220), hover: rgb(249, 226, 236), active: rgb(244, 212, 226), accent: rgb(214, 51, 121), text: rgb(58, 24, 40), dim: rgb(142, 92, 112) },
     // lagoon: deep sea green, a bright turquoise accent, foam-white text
     Pal { bg: rgb(6, 30, 34), line: rgb(24, 74, 80), hover: rgb(12, 48, 54), active: rgb(18, 62, 69), accent: rgb(45, 212, 191), text: rgb(226, 250, 247), dim: rgb(128, 176, 178) },
+    // sapphire
+    Pal { bg: rgb(15, 24, 38), line: rgb(31, 55, 92), hover: rgb(22, 38, 62), active: rgb(27, 46, 77), accent: rgb(79, 148, 255), text: rgb(243, 248, 255), dim: rgb(134, 153, 185) },
+    // sky
+    Pal { bg: rgb(13, 29, 38), line: rgb(24, 71, 92), hover: rgb(18, 47, 62), active: rgb(21, 59, 77), accent: rgb(56, 196, 255), text: rgb(241, 251, 255), dim: rgb(129, 164, 185) },
+    // indigo
+    Pal { bg: rgb(21, 22, 38), line: rgb(49, 49, 92), hover: rgb(33, 34, 62), active: rgb(41, 41, 77), accent: rgb(134, 128, 255), text: rgb(247, 246, 255), dim: rgb(146, 149, 185) },
+    // amethyst
+    Pal { bg: rgb(25, 21, 38), line: rgb(64, 45, 92), hover: rgb(42, 32, 62), active: rgb(53, 38, 77), accent: rgb(181, 118, 255), text: rgb(250, 245, 255), dim: rgb(157, 147, 185) },
+    // orchid
+    Pal { bg: rgb(30, 19, 35), line: rgb(81, 39, 82), hover: rgb(52, 28, 56), active: rgb(66, 34, 69), accent: rgb(232, 100, 222), text: rgb(253, 244, 253), dim: rgb(168, 143, 178) },
+    // rose
+    Pal { bg: rgb(33, 20, 29), line: rgb(89, 43, 63), hover: rgb(57, 30, 44), active: rgb(73, 37, 54), accent: rgb(255, 112, 166), text: rgb(255, 245, 249), dim: rgb(173, 146, 165) },
+    // crimson
+    Pal { bg: rgb(33, 18, 23), line: rgb(89, 37, 42), hover: rgb(57, 26, 31), active: rgb(73, 31, 37), accent: rgb(255, 92, 100), text: rgb(255, 244, 244), dim: rgb(173, 141, 151) },
+    // sunset
+    Pal { bg: rgb(33, 23, 19), line: rgb(89, 52, 30), hover: rgb(57, 36, 24), active: rgb(73, 44, 27), accent: rgb(255, 138, 61), text: rgb(255, 247, 241), dim: rgb(173, 151, 142) },
+    // amber
+    Pal { bg: rgb(32, 28, 18), line: rgb(85, 69, 28), hover: rgb(55, 46, 22), active: rgb(70, 57, 25), accent: rgb(245, 190, 56), text: rgb(254, 250, 241), dim: rgb(171, 163, 141) },
+    // slate
+    Pal { bg: rgb(23, 26, 32), line: rgb(57, 63, 73), hover: rgb(38, 42, 50), active: rgb(47, 52, 62), accent: rgb(158, 172, 196), text: rgb(248, 249, 251), dim: rgb(152, 159, 172) },
 ];
 
 /// Status colours shared by every style (Apple's dark-mode system green, yellow, red).
@@ -120,7 +128,7 @@ pub(super) fn colors_text(c: &[u32; 7], sep: &str) -> String {
 
 /// The user's colours (one per `COLOR_NAMES`, u32::MAX = not set), None when none is set. Re-read once a second.
 pub fn custom_colors() -> Option<[u32; 7]> {
-    if own::active().is_some() { return None; } // they were picked for the shared style
+    if own::active().is_some() { return own::colors(); } // the shared colours were picked for the shared style
     if let Some(look) = windows_looks::active() {
         return look.colors.iter().any(|&v| v != u32::MAX).then_some(look.colors);
     }
@@ -169,7 +177,11 @@ pub fn card() -> u32 {
 
 /// Text and glyphs drawn on an accent fill.
 pub fn on_accent() -> u32 {
-    if style().light() || matches!(style(), Style::Ruby | Style::Mac) || dark(pal().accent) { rgb(255, 255, 255) } else { pal().bg }
+    let accent = pal().accent;
+    if style().light() {
+        return if is_light_colour(accent) { pal().text } else { rgb(255, 255, 255) };
+    }
+    if matches!(style(), Style::Ruby | Style::Mac) || dark(accent) { rgb(255, 255, 255) } else { pal().bg }
 }
 
 /// Too dark for dark text on it: only an accent the user picked is.
@@ -187,8 +199,6 @@ pub fn mix(a: u32, b: u32, t: f32) -> u32 {
     ch(0) | ch(8) << 8 | ch(16) << 16
 }
 
-/// The White road background over `r`: faceted ivory triangles, a few of them traced in gold.
-/// Does nothing in the other styles. Needs GDI+ started (GdiplusStartup) by the program.
 pub(super) fn invalidate_colors() {
     COLORS.invalidate();
 }

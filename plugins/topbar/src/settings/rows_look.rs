@@ -27,7 +27,7 @@ pub(super) unsafe fn theme_rows() -> Vec<Row> {
         }
         for (k, &s) in ALL.iter().enumerate() {
             v.push(radio(style_name(s), s == style(), move || {
-                st::set_style(s);
+                let _ = st::select_style(s);
                 relook(false);
             }).swatch(PALS[k].accent).hint(if s.beta() { "BETA" } else { "" }));
         }
