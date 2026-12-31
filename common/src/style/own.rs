@@ -40,6 +40,48 @@ pub fn try_set_tools_style(own: OwnStyle) -> io::Result<()> {
     super::write_atomic_bytes(&file, own.name().as_bytes())
 }
 
+/// The file manager's theme: a style, the bar's, or one of the user's saved themes. rust-explorer's View > Theme menu and
+/// rust-settings write it; `look:` and the name stands for a saved theme.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub enum FolderLook {
+    Own(OwnStyle),
+    Saved(String),
+}
+
+impl FolderLook {
+    pub fn parse(text: &str) -> FolderLook {
+        match text.trim().strip_prefix("look:") {
+            Some(name) => FolderLook::Saved(name.into()),
+            None => FolderLook::Own(OwnStyle::parse(text)),
+        }
+    }
+    pub fn text(&self) -> String {
+        match self {
+            FolderLook::Own(own) => own.name().into(),
+            FolderLook::Saved(name) => format!("look:{name}"),
+        }
+    }
+}
+
+/// %APPDATA%\WinRust\folder-style.txt, for every window of this user.
+fn folder_file() -> Option<PathBuf> {
+    std::env::var_os("APPDATA").filter(|a| !a.is_empty()).map(|a| PathBuf::from(a).join(r"WinRust\folder-style.txt"))
+}
+
+/// The saved choice; no file is the bar's look.
+pub fn folder_look() -> FolderLook {
+    FolderLook::parse(&folder_file().and_then(|f| std::fs::read_to_string(f).ok()).unwrap_or_default())
+}
+
+/// Saves the choice; telling the open windows (`broadcast`) is up to the caller.
+pub fn try_set_folder_look(look: &FolderLook) -> io::Result<()> {
+    let file = folder_file().ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "APPDATA"))?;
+    if let Some(dir) = file.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    super::write_atomic_bytes(&file, look.text().as_bytes())
+}
+
 static SHOWN: AtomicU8 = AtomicU8::new(u8::MAX); // index into ALL; MAX = the shared style
 static COLORS: Mutex<Option<[u32; 7]>> = Mutex::new(None); // of a saved theme this program shows
 
@@ -83,5 +125,15 @@ mod tests {
         assert_eq!(OwnStyle::parse("windows"), OwnStyle::Bar);
         assert_eq!(OwnStyle::parse(""), OwnStyle::Bar);
         assert_eq!(OwnStyle::parse("neon"), OwnStyle::Bar);
+    }
+
+    #[test]
+    fn a_folder_look_round_trips_and_no_file_is_the_bar() {
+        for look in [FolderLook::Own(OwnStyle::Bar), FolderLook::Own(OwnStyle::Fixed(ALL[0])), FolderLook::Saved("Mio: blu".into())] {
+            assert_eq!(FolderLook::parse(&look.text()), look);
+        }
+        for text in ["", "sakura", "windows"] {
+            assert_eq!(FolderLook::parse(text), FolderLook::Own(OwnStyle::Bar));
+        }
     }
 }

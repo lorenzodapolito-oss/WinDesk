@@ -94,6 +94,17 @@ pub unsafe fn item_off(m: HMENU, id: usize, glyph: &'static str, label: &str) {
     insert_as(m, id, label, glyph, false, false, std::ptr::null_mut(), true);
 }
 
+/// The row added last starts a new column: a long list stays on screen instead of running past its edge.
+pub unsafe fn column_break(m: HMENU) {
+    let last = GetMenuItemCount(m) - 1;
+    if last < 1 { return; }
+    let mut mi: MENUITEMINFOW = std::mem::zeroed();
+    mi.cbSize = size_of::<MENUITEMINFOW>() as u32;
+    mi.fMask = MIIM_FTYPE;
+    mi.fType = MFT_OWNERDRAW | MFT_MENUBARBREAK;
+    SetMenuItemInfoW(m, last as u32, 1, &mi);
+}
+
 pub unsafe fn sep(m: HMENU) {
     insert(m, 0, "", "", false, true, std::ptr::null_mut());
 }

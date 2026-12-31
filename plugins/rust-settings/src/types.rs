@@ -180,7 +180,7 @@ pub(crate) enum Cmd {
     /// Opens the window that makes and edits themes.
     ThemeEditor,
     /// Switches to one of the saved themes, by name.
-    ApplyTheme(String),
+    ApplyTheme(String), FolderTheme(String), // FolderTheme: the file manager's, see files.rs
     OpenPage(usize),
     BarAction(u8),
     UiFont,

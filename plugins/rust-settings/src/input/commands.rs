@@ -91,6 +91,10 @@ pub(crate) unsafe fn run_cmd(hwnd: HWND, label: &str, cmd: Cmd) {
             look::apply_theme(&name);
             InvalidateRect(hwnd, null(), 0);
         }
+        Cmd::FolderTheme(choice) => {
+            files::apply(&choice);
+            refresh_page(hwnd);
+        }
         Cmd::OpenPage(p) => {
             goto(hwnd, p);
             return;

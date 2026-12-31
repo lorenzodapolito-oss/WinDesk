@@ -5,7 +5,7 @@
 // radio, connect with a password or 802.1X user name/password, hidden networks, disconnect/forget on right click; mobile hotspot; VPN; proxy), Bluetooth (radio,
 // airplane mode, paired and nearby devices), Apps (installed programs, uninstall), Default apps (WinRust Notepad, WinRust
 // Player, Photo Viewer and the wintools redirects: which file types and programs already open with them, links to Windows'
-// Default apps page), Windows Update (check, install), Personalization, Right-click menu, Security, Shortcuts, About.
+// Default apps page), Windows Update (check, install), Personalization, File manager (its theme), Right-click menu, Security, Shortcuts, About.
 // Without `page` (or with a bare ms-settings:, Win+I) it opens the overview (overview.rs). `page` is a name or an ms-settings: address;
 // anything unknown opens the first page. Esc goes back to the overview and closes from it, Up/Down change the page, Ctrl+K searches,
 // Tab goes through what is on the page (keys.rs).
@@ -27,6 +27,7 @@ mod audio;
 mod backdrop;
 mod bright;
 mod bt;
+mod files;
 mod chrome;
 mod default_apps;
 mod disk;
@@ -167,7 +168,7 @@ fn main() {
         let inst = GetModuleHandleW(null());
         let wc = WNDCLASSW { style: 0, lpfnWndProc: Some(proc), cbClsExtra: 0, cbWndExtra: 0, hInstance: inst, hIcon: LoadIconW(inst, 1 as _), hCursor: LoadCursorW(null_mut(), IDC_ARROW), hbrBackground: null_mut(), lpszMenuName: null(), lpszClassName: class.as_ptr() };
         RegisterClassW(&wc);
-        let p = winrust_common::place::centered(1010 * dpi / 96, 740 * dpi / 96);
+        let p = winrust_common::place::centered(1010 * dpi / 96, 780 * dpi / 96);
         let hwnd = CreateWindowExW(0, class.as_ptr(), wide(t!("Параметры", "Settings", it: "Impostazioni", ar: "الإعدادات", ja: "設定", pt: "Configurações", zh: "设置", es: "Configuración", de: "Einstellungen", fr: "Paramètres", tr: "Ayarlar", tw: "設定", uk: "Параметри")).as_ptr(), WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, p.x, p.y, p.w, p.h, null_mut(), null_mut(), inst, null());
         frame(hwnd);
         winrust_common::icons::apply(hwnd, 1);

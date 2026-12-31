@@ -129,6 +129,7 @@ pub(crate) fn pages_for(build: impl Fn(usize) -> bool) -> Vec<Page> {
                 rows
             }),
         },
+        Page { title: t!("Файловый менеджер", "File manager", it: "File manager", tw: "檔案管理員").into(), rows: rows(FILES_PAGE, &files::rows) },
         Page {
             title: t!("Обои", "Wallpapers", it: "Sfondi", ar: "الخلفيات", ja: "壁紙", pt: "Papéis de parede", zh: "壁纸", es: "Fondos", de: "Hintergründe", fr: "Fonds d’écran", tr: "Duvar kâğıtları", tw: "桌布", ko: "배경 화면", uk: "Шпалери").into(),
             rows: rows(WALL_PAGE, &|| {

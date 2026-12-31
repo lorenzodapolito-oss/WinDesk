@@ -44,7 +44,7 @@ pub use glass::{
 };
 pub use look_maker::{glows_of, is_light_colour, theme_colors};
 pub use menus::{high_contrast, menus, set_menu_theme, uxtheme_mode};
-pub use own::{OwnStyle, set_own_style, set_own_theme, tools_style, try_set_tools_style};
+pub use own::{FolderLook, OwnStyle, folder_look, try_set_folder_look, set_own_style, set_own_theme, tools_style, try_set_tools_style};
 pub use palette::{
     BAD, COLOR_NAMES, GOOD, MAC_LIGHT, PALS, Pal, WARN, card, custom_colors, mix, on_accent, pal,
     reset_custom, rgb, set_custom_color, try_reset_custom, try_set_custom_color,

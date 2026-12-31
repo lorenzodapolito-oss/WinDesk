@@ -246,6 +246,7 @@ pub(super) unsafe fn paint(mem: HDC, a: &App, t: &Theme, ch: i32, searching: boo
             let r = row(i);
             let (glyph, color) = ICONS[e.page];
             let on = current(e);
+            let r = RECT { left: r.left + if a.nav_query.trim().is_empty() && e.page == FILES_PAGE { p(18) } else { 0 }, ..r }; // under Personalization
             ink.icon(16.0, glyph, RECT { left: r.left + p(8), right: r.left + p(28), ..r }, tint(color), DT_CENTER);
             let room = badges.iter().find(|b| b.0 == i).map_or(0, |b| b.2 + p(6));
             ink.body(13.5, &line_text(e, &list, &a.pages), RECT { left: r.left + p(36), right: r.right - p(8) - room, ..r }, if on || t.square { t.fg } else { mix(t.dim, t.fg, 0.8) }, DT_LEFT);
