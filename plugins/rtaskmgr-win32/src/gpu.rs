@@ -1,12 +1,16 @@
 //! Видеоадаптеры независимо от производителя: список через DXGI, температура через D3DKMT (так же, как у диспетчера Windows),
 //! версия DirectX через D3D12 и физическое расположение через SetupAPI.
 use std::ffi::c_void;
-use std::ptr::{null, null_mut};
+use std::ptr::null_mut;
 use winapi::um::libloaderapi::{FreeLibrary, GetProcAddress, LoadLibraryExW};
 
 pub mod filter;
 mod npu;
+mod setup;
 pub use npu::npus;
+#[cfg(test)]
+use setup::bus_address;
+use setup::{devices, locations, Device};
 
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(Some(0)).collect()
@@ -149,57 +153,6 @@ pub fn temperature(luid: (u32, i32)) -> Option<f32> {
     }
 }
 
-/// Расположение устройства по описанию: «PCI-шина N, устройство D, функция F» (имя, адрес, текст).
-type Device = (String, (u32, u32, u32), String);
-
-fn locations() -> Vec<Device> {
-    devices(winapi::shared::guiddef::GUID { Data1: 0x4d36e968, Data2: 0xe325, Data3: 0x11ce, Data4: [0xbf, 0xc1, 0x08, 0x00, 0x2b, 0xe1, 0x03, 0x18] })
-}
-
-/// A device's (bus, device, function) as D3DKMT reports it. An ACPI device (the NPU of a Snapdragon PC) has a bus number
-/// but no address: the kernel gives 0xFFFF for its device and function.
-fn bus_address(bus: u32, address: Option<u32>) -> (u32, u32, u32) {
-    let a = address.unwrap_or(u32::MAX);
-    (bus, a >> 16, a & 0xFFFF)
-}
-
-/// The present devices of a setup class that have a bus number. The location text is empty for one without an address.
-fn devices(class: winapi::shared::guiddef::GUID) -> Vec<Device> {
-    use winapi::um::setupapi::*;
-    let mut out = vec![];
-    unsafe {
-        let set = SetupDiGetClassDevsW(&class, null(), null_mut(), DIGCF_PRESENT);
-        if set as isize == -1 {
-            return out;
-        }
-        let mut i = 0;
-        loop {
-            let mut dev: SP_DEVINFO_DATA = std::mem::zeroed();
-            dev.cbSize = std::mem::size_of::<SP_DEVINFO_DATA>() as u32;
-            if SetupDiEnumDeviceInfo(set, i, &mut dev) == 0 {
-                break;
-            }
-            i += 1;
-            let mut prop = |code: u32, buf: &mut [u8]| -> bool {
-                let (mut ty, mut need) = (0u32, 0u32);
-                SetupDiGetDeviceRegistryPropertyW(set, &mut dev, code, &mut ty, buf.as_mut_ptr(), buf.len() as u32, &mut need) != 0
-            };
-            let mut desc = [0u8; 512];
-            let (mut bus, mut addr) = ([0u8; 4], [0u8; 4]);
-            if prop(SPDRP_DEVICEDESC, &mut desc) && prop(SPDRP_BUSNUMBER, &mut bus) {
-                let address = prop(SPDRP_ADDRESS, &mut addr).then(|| u32::from_le_bytes(addr));
-                let w: Vec<u16> = desc.as_chunks::<2>().0.iter().map(|c| u16::from_le_bytes([c[0], c[1]])).take_while(|&c| c != 0).collect();
-                let at = bus_address(u32::from_le_bytes(bus), address);
-                let (b, a) = (at.0, address.unwrap_or(0));
-                let location = address.map(|_| tf!("PCI-шина {b}, устройство {}, функция {}", "PCI bus {b}, device {}, function {}", it: "Bus PCI {b}, dispositivo {}, funzione {}", ar: "ناقل PCI {b}، الجهاز {}، الوظيفة {}", ja: "PCI バス {b}、デバイス {}、機能 {}", pt: "Barramento PCI {b}, dispositivo {}, função {}", zh: "PCI 总线 {b}，设备 {}，功能 {}", es: "Bus PCI {b}, dispositivo {}, función {}", de: "PCI-Bus {b}, Gerät {}, Funktion {}", fr: "Bus PCI {b}, périphérique {}, fonction {}", tr: "PCI veri yolu {b}, aygıt {}, işlev {}", tw: "PCI 匯流排 {b}、裝置 {}、函式 {}", uk: "PCI-шина {b}, пристрій {}, функція {}", (a >> 16) & 0xFFFF, a & 0xFFFF));
-                out.push((String::from_utf16_lossy(&w), at, location.unwrap_or_default()));
-            }
-        }
-        SetupDiDestroyDeviceInfoList(set);
-    }
-    out
-}
-
 /// PCI-адрес (шина, устройство, функция) адаптера с данным LUID через D3DKMT: то же число, что SetupAPI даёт
 /// для устройства.
 fn adapter_address(luid: (u32, i32)) -> Option<(u32, u32, u32)> {
@@ -329,70 +282,4 @@ pub fn adapters() -> Vec<Adapter> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn key(name: &str, address: Option<(u32, u32, u32)>) -> AdapterKey {
-        AdapterKey { name: name.into(), dedicated: 4 << 30, shared: 8 << 30, address }
-    }
-
-    #[test]
-    fn one_card_under_several_ids_stays_one_and_twins_stay_two() {
-        // #59: one physical GPU listed under several adapter IDs: the same PCI address
-        assert!(key("Intel Arc B580", Some((3, 0, 0))).same(&key("Intel Arc B580", Some((3, 0, 0)))));
-        // #1152: two identical cards: same name and memory, different addresses
-        assert!(!key("Intel Arc B580", Some((3, 0, 0))).same(&key("Intel Arc B580", Some((4, 0, 0)))));
-        // no address reported: fall back to name and memory, as before
-        assert!(key("NVIDIA GeForce RTX 4090", None).same(&key("NVIDIA GeForce RTX 4090", None)));
-        assert!(!key("NVIDIA GeForce RTX 4090", None).same(&key("NVIDIA GeForce RTX 4080", None)));
-        // one side without an address: the name decides, never a crash or a false merge of different cards
-        assert!(key("Intel Arc B580", Some((3, 0, 0))).same(&key("Intel Arc B580", None)));
-        assert!(!key("Intel Arc B580", Some((3, 0, 0))).same(&key("Intel Arc A770", None)));
-        // #4138: the sentinel address is no address, so the name and memory decide
-        assert!(key("Intel(R) Iris(R) Xe Graphics", Some((0, 2, 0))).same(&key("Intel(R) Iris(R) Xe Graphics", Some(SENTINEL_ADDRESS))));
-        assert!(!key("Intel(R) Iris(R) Xe Graphics", Some((0, 2, 0))).same(&key("NVIDIA GeForce RTX 3060 Laptop GPU", Some(SENTINEL_ADDRESS))));
-    }
-
-    #[test]
-    fn sentinel_duplicate_drops_and_the_physical_card_wins_in_either_order() {
-        assert_eq!(valid_address(Some(SENTINEL_ADDRESS)), None);
-        assert_eq!(valid_address(Some((0, 2, 0))), Some((0, 2, 0)));
-        assert_eq!(valid_address(None), None);
-        const NAME: &str = "Intel(R) Iris(R) Xe Graphics";
-        let real = key(NAME, Some((0, 2, 0)));
-        let phantom = key(NAME, Some(SENTINEL_ADDRESS));
-        // #4138 as reported: the physical card first, the sentinel duplicate second
-        assert_eq!(dedup(&[real.clone(), phantom.clone()]), vec![0]);
-        // mirrored: the sentinel enumerated first must not keep the phantom LUID
-        assert_eq!(dedup(&[phantom.clone(), real.clone()]), vec![1]);
-        // a standalone sentinel adapter stays: there is no physical card to take its place
-        assert_eq!(dedup(std::slice::from_ref(&phantom)), vec![0]);
-        // no address reported at all (the D3DKMT query failed): the same branches as the sentinel
-        let unaddressed = key(NAME, None);
-        assert_eq!(dedup(&[unaddressed.clone(), real.clone()]), vec![1]);
-        assert_eq!(dedup(&[real.clone(), unaddressed.clone()]), vec![0]);
-        assert_eq!(dedup(std::slice::from_ref(&unaddressed)), vec![0]);
-        // same name but different memory: not this card's phantom, in either order
-        let mut other_memory = key(NAME, Some((0, 2, 0)));
-        other_memory.dedicated = 256 << 20;
-        assert_eq!(dedup(&[phantom.clone(), other_memory.clone()]), vec![0, 1]);
-        assert_eq!(dedup(&[other_memory.clone(), phantom.clone()]), vec![0, 1]);
-        // #1152 through dedup: identical twins at distinct valid addresses both stay
-        assert_eq!(dedup(&[key(NAME, Some((0, 2, 0))), key(NAME, Some((0, 3, 0)))]), vec![0, 1]);
-        // #59 through dedup: one card under several IDs at one address stays one
-        assert_eq!(dedup(&[key(NAME, Some((0, 2, 0))), key(NAME, Some((0, 2, 0)))]), vec![0]);
-    }
-
-    #[test]
-    fn real_adapters_have_names_and_directx() {
-        if std::env::var_os("CI").is_some() {
-            return; // GitHub's VMs have no GPU (DXGI lists no adapter)
-        }
-        let a = adapters();
-        assert!(!a.is_empty(), "DXGI должен вернуть хотя бы один адаптер");
-        for g in &a {
-            eprintln!("{g:?} temp={:?}", temperature(g.luid));
-            assert!(!g.name.is_empty() && g.dx.starts_with("DirectX"), "{g:?}");
-        }
-    }
-}
+mod tests;
