@@ -113,6 +113,18 @@ pub(super) fn zip_default_app() -> bool { zip_default_marker().exists() }
 
 /// "Show the full Windows menu on right-click" (#1425): the marker is absent by default, so the short menu comes first.
 pub(super) fn full_menu_marker() -> PathBuf { mixed_marker().with_file_name("full-menu") }
+fn short_menu_marker() -> PathBuf { mixed_marker().with_file_name("short-menu") }
+
+/// Files and folders get Windows' whole menu (7-Zip, WinZip and other programs' entries) unless the user turned it off.
+/// The empty space keeps WinRust's own menu (view, sort, fences) until the switch is turned on by hand (`full-menu`).
+pub(super) fn full_menu() -> bool { !short_menu_marker().exists() }
+
+pub(super) fn flip_full_menu() {
+    let on = full_menu();
+    // flip_marker creates a missing file and removes a present one: leave both matching the new state
+    flip_marker(&short_menu_marker());
+    if full_menu_marker().exists() == on { flip_marker(&full_menu_marker()); }
+}
 
 pub(super) fn group_marker() -> PathBuf { PathBuf::from(env::var_os("APPDATA").unwrap_or_default()).join(r"rust-explorer\group-by-date") }
 
