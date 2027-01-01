@@ -116,6 +116,8 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
                 let list = ST.with_borrow(|st| st.list);
                 let (cw, ch) = ((lp & 0xFFFF) as i32, ((lp >> 16) & 0xFFFF) as i32);
                 if desk() {
+                    // minimized by Explorer's show desktop or a tool: it left only an "rs-desktop" stub, so come straight back
+                    if wp == SIZE_MINIMIZED as usize { ShowWindowAsync(h, SW_SHOWNOACTIVATE); return 0; }
                     place_desk_list(list);
                     desk::size_workerw(cw, ch);
                     desk::check_live(h, list);
@@ -174,6 +176,7 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
             wm::WM_UI => on_ui(h, wp, lp),
             // WM_DEVICECHANGE: a drive came or went (device tree changed, arrival, removal): debounce so bus resets don't stall (#186)
             0x0219 if !desk() && matches!(wp, 0x0007 | 0x8000 | 0x8004) => { SetTimer(h, 9, 400, None); 1 }
+            WM_SYSCOMMAND if desk() && (wp & 0xFFF0) == SC_MINIMIZE as usize => 0,
             WM_ERASEBKGND if desk() && desk::erase(wp as _, h) => 1,
             WM_WINDOWPOSCHANGING if desk() => { // the desktop never rises above other windows
                 let wp = &mut *(lp as *mut WINDOWPOS);
