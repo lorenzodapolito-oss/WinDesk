@@ -14,13 +14,17 @@ pub(crate) fn st_install() -> Result<(), String> {
     if exe.is_file() && reg_dword(r"HKCU\Software\WinRust\NightLight", "Kelvin").is_some_and(|k| k > 0) {
         let _ = winrust_common::launch::executable_args(&exe, &["--nightlight"]);
     }
+    if exe.is_file() {
+        let _ = winrust_common::launch::executable_args(&exe, &["--colori"]); // quits at once when no colours are chosen
+    }
     r
 }
 
 pub(crate) fn st_uninstall() -> Result<(), String> {
     i18n::proc::kill_exe(&st_dir().join("rs-wallpaper.exe"));
     let _ = run("reg", &["delete", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", "/v", "WinRustWallpaper", "/f"]);
-    tool_remove("rust-settings.exe", &st_dir(), Some("WinRust Settings")); // also ends the night-light helper (same exe)
+    tool_remove("rust-settings.exe", &st_dir(), Some("WinRust Settings")); // also ends the night-light and colour helpers (same exe)
+    let _ = run("reg", &["delete", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", "/v", "WinRustColors", "/f"]);
     // what the night-light switch left for the user: its autostart value and its setting
     let _ = run("reg", &["delete", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", "/v", "WinRustNightLight", "/f"]);
     let _ = run("reg", &["delete", r"HKCU\Software\WinRust\NightLight", "/f"]);

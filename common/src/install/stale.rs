@@ -222,6 +222,10 @@ pub fn restart_stale_component(
     if let Some(exe) = night_light {
         crate::launch::executable_args(&exe, &["--nightlight"]);
     }
+    if id == "rust-settings" {
+        // the keeper of the window colours is the same exe; it quits at once when none are chosen
+        paths.iter().filter(|p| p.is_file()).for_each(|p| _ = crate::launch::executable_args(p, &["--colori"]));
+    }
     for (exe, task) in relaunch {
         let started = task.is_some_and(&run_task);
         if !started {

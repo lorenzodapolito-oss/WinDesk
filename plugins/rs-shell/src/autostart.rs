@@ -12,17 +12,25 @@ pub(crate) type Values = [(String, u32, Vec<u8>)];
 /// The command of the rust-settings colour filter's Run entry ("WinRustNightLight"), when the filter is on and the entry is
 /// not turned off in Task Manager.
 pub(crate) fn night_light_cmd(run: &Values, approved: &Values) -> Option<String> {
+    run_cmd(run, approved, "WinRustNightLight")
+}
+
+fn run_cmd(run: &Values, approved: &Values, name: &str) -> Option<String> {
     let off = startup::parse_disabled(approved);
-    startup::parse_run_values(run).into_iter().find(|(n, _)| n.eq_ignore_ascii_case("WinRustNightLight") && !off.contains(&n.to_lowercase())).map(|(_, c)| c)
+    startup::parse_run_values(run).into_iter().find(|(n, _)| n.eq_ignore_ascii_case(name) && !off.contains(&n.to_lowercase())).map(|(_, c)| c)
 }
 
 /// The colour filter came up some 30 s after sign-in, with the rest of the Run keys once the bar and the desktop are up (or
 /// never, when Explorer crashes before it gets to them): the screen was bright until then. The overlay starts it itself, at
 /// once; the helper allows one copy per session (a mutex), so the start from the Run key later quits at once.
+/// The keeper of the window colours (same exe) starts the same way.
 pub(crate) fn start_night_light() {
-    let Some(c) = night_light_cmd(&reg::values(&format!(r"HKCU\{}", startup::RUN_KEY)), &reg::values(&startup::Scope::HkcuRun.approved_path())) else { return };
-    let Some((exe, args)) = split_exe_command(&c) else { return };
-    log(&format!("night light spawn -> {:?}", quiet(exe).raw_arg(&args).creation_flags(NO_WINDOW).spawn().map(|p| p.id())));
+    let run = reg::values(&format!(r"HKCU\{}", startup::RUN_KEY));
+    let approved = reg::values(&startup::Scope::HkcuRun.approved_path());
+    for name in ["WinRustNightLight", "WinRustColors"] {
+        let Some((exe, args)) = run_cmd(&run, &approved, name).and_then(|c| split_exe_command(&c)) else { continue };
+        log(&format!("{name} spawn -> {:?}", quiet(exe).raw_arg(&args).creation_flags(NO_WINDOW).spawn().map(|p| p.id())));
+    }
 }
 
 /// Expands `%VAR%` references present in the environment; unknown names are left untouched.

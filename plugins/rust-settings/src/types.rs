@@ -178,7 +178,7 @@ pub(crate) enum Cmd {
     RemoveVideo(String),
     ResetColors,
     /// Opens the window that makes and edits themes.
-    ThemeEditor,
+    ThemeEditor, WindowColors, // WindowColors: see win_colors
     /// Switches to one of the saved themes, by name.
     ApplyTheme(String), FolderTheme(String), // FolderTheme: the file manager's, see files.rs
     OpenPage(usize),

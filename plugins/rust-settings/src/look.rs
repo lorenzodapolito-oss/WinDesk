@@ -166,6 +166,8 @@ pub(super) fn theme_rows() -> Vec<Row> {
         Row::Header(t!("Мои темы", "My themes", it: "I miei temi", tw: "我的佈景主題").into()),
         Row::Item(t!("Создать или изменить тему…", "Create or edit a theme…", it: "Crea o modifica un tema…", tw: "建立或編輯佈景主題…").into(), String::new(), Cmd::ThemeEditor),
     ];
+    rows.insert(0, Row::Item(t!("Цвета окон Windows…", "Windows window colours…", it: "Colori delle finestre di Windows…", tw: "Windows 視窗色彩…").into(), String::new(), Cmd::WindowColors));
+    rows.insert(0, Row::Header(t!("Окна Windows", "Windows windows", it: "Finestre di Windows", tw: "Windows 視窗").into()));
     rows.extend(st::themes().into_iter().map(|theme| {
         let apply = t!("Применить", "Apply", it: "Applica", tw: "套用").to_string();
         Row::Item(theme.name.clone(), apply, Cmd::ApplyTheme(theme.name))

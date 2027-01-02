@@ -52,6 +52,7 @@ mod sys;
 mod theme_editor;
 mod wall;
 mod wifi;
+mod win_colors;
 mod wu;
 mod labels;
 mod live;
@@ -123,6 +124,9 @@ fn main() {
     }
     if args.get(1).map(String::as_str) == Some("--nightlight") {
         return ext::night_helper(); // the colour filter's background process, see ext.rs
+    }
+    if args.get(1).map(String::as_str) == Some(win_colors::AGENT_ARG) {
+        return win_colors::run_agent(); // keeps the chosen title bar colours, see win_colors
     }
     // the bar's quick settings tile switches the same filter as the Display page
     if let [_, cmd, k] = &args[..] {
